@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plataforma de Formulación Metodológica</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Inter', sans-serif; color: #0a0a0a; min-height: 100vh;
+         background: linear-gradient(180deg, #d4d4d4 0%, #f5f5f5 40%, #e5e5e5 100%); background-attachment: fixed; }
+  .inp { width: 100%; border: 1px solid #737373; border-radius: .5rem; padding: .55rem .8rem; font-size: .875rem; background: #fff; color: #0a0a0a; transition: all .15s; }
+  .inp:focus { outline: none; border-color: #000; box-shadow: 0 0 0 3px #a3a3a3; }
+  textarea.inp { resize: none; overflow: hidden; }
+  .lbl { display: block; font-size: .75rem; font-weight: 700; color: #262626; margin-bottom: .25rem; letter-spacing: .02em; }
+  .btn { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 700; padding: .5rem .9rem; border-radius: .5rem; transition: all .15s; cursor: pointer; }
+  .btn:hover { transform: translateY(-1px); }
+  .tbl { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  .tbl th { background: linear-gradient(90deg, #000, #404040); color: #fff; text-align: left; padding: .7rem .8rem; border: 1px solid #171717; font-weight: 700; letter-spacing: .03em; }
+  .tbl td { border: 1px solid #a3a3a3; padding: .65rem .8rem; vertical-align: top; background: #fff; }
+  .tbl tr.sub td { background: #262626; font-weight: 800; color: #fff; letter-spacing: .04em; text-transform: uppercase; font-size: .75rem; }
+  .card { background: #fff; border: 1px solid #a3a3a3; border-radius: .75rem; box-shadow: 0 6px 18px rgba(0,0,0,.14); }
+  .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: #000; color: #fff; padding: .75rem 1.2rem; border-radius: .6rem; font-size: .85rem; font-weight: 700; opacity: 0; transform: translateY(10px); transition: all .25s; pointer-events: none; z-index: 60; border-left: 5px solid #fff; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.err { background: #7f1d1d; }
+  .print-only { display: none; }
+  @media print {
+    @page { margin: 14mm; }
+    body { background: #fff !important; }
+    header, footer { display: none !important; }
+    .no-print { display: none !important; }
+    .print-only { display: block !important; }
+    .card { box-shadow: none; border: none; }
+    main { display: block !important; }
+    section { width: 100% !important; }
+    body.pm .sec:not(#secMatriz) { display: none !important; }
+    .tbl th { background: #000 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .tbl tr.sub td { background: #262626 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .tbl td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tr { page-break-inside: avoid; }
+    textarea { border: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="bg-gradient-to-r from-black via-neutral-900 to-neutral-700 text-white shadow-xl border-b-4 border-white">
+  <div class="max-w-screen-2xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-xl bg-white text-black flex items-center justify-center text-xl shadow-lg"><i class="fa-solid fa-flask"></i></div>
+      <div>
+        <h1 class="text-base sm:text-xl font-extrabold leading-tight tracking-tight">Plataforma de Formulación Metodológica</h1>
+        <p class="text-xs text-neutral-300">Títulos · POH · Operacionalización · Matriz &mdash; Hecho por <b class="text-white">Jayson Gimer Caqui Chavez</b></p>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2 no-print">
+      <button type="button" class="btn bg-white hover:bg-neutral-200 text-black shadow" onclick="cargarEjemplo()"><i class="fa-solid fa-wand-magic-sparkles"></i> Cargar Ejemplo</button>
+      <button type="button" class="btn bg-neutral-800 hover:bg-neutral-700 text-white border border-neutral-400" onclick="limpiarFormulario()"><i class="fa-solid fa-eraser"></i> Limpiar</button>
+      <button type="button" class="btn bg-neutral-600 hover:bg-neutral-500 text-white border border-neutral-300 shadow" onclick="exportarTodoTXT()"><i class="fa-solid fa-file-arrow-down"></i> Exportar (.TXT)</button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-screen-2xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+  <!-- PANEL IZQUIERDO: FORMULARIO -->
+  <aside class="lg:col-span-4 no-print">
+    <div class="card p-5 space-y-5 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto" style="border-top:6px solid #000">
+      <section>
+        <h2 class="text-sm font-extrabold text-black mb-3 flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-black text-white flex items-center justify-center text-xs"><i class="fa-solid fa-location-dot"></i></span> Delimitación contextual</h2>
+        <div class="space-y-3">
+          <div>
+            <label class="lbl" for="org">Organización</label>
+            <div class="grid grid-cols-3 gap-2">
+              <select id="artOrg" class="inp" aria-label="Preposición y artículo de la organización">
+                <option value="de la">de la</option>
+                <option value="del">del</option>
+                <option value="de los">de los</option>
+                <option value="de las">de las</option>
+                <option value="de">de (sin artículo)</option>
+              </select>
+              <input id="org" class="inp col-span-2" placeholder="Ej. Municipalidad Provincial de Huaraz">
+            </div>
+          </div>
+          <div>
+            <label class="lbl" for="pob">Población</label>
+            <div class="grid grid-cols-3 gap-2">
+              <select id="artPob" class="inp" aria-label="Artículo de la población">
+                <option value="los">los</option>
+                <option value="las">las</option>
+              </select>
+              <input id="pob" class="inp col-span-2" placeholder="Ej. trabajadores administrativos">
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="col-span-2"><label class="lbl" for="lugar">Lugar</label><input id="lugar" class="inp" placeholder="Ej. Áncash"></div>
+            <div><label class="lbl" for="anio">Año</label><input id="anio" class="inp" placeholder="2026" maxlength="12"></div>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-sm font-extrabold text-black mb-3 flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-neutral-800 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-diagram-project"></i></span> Variables y dimensiones</h2>
+        <div class="space-y-4">
+          <div class="border-2 border-black rounded-xl p-3 bg-neutral-100">
+            <label class="lbl" for="v1">Variable 1</label>
+            <input id="v1" class="inp" placeholder="Ej. Salario emocional">
+            <div id="dims1" class="space-y-2 mt-3"></div>
+            <button type="button" class="btn text-white bg-black hover:bg-neutral-700 mt-2" onclick="addDim(1)"><i class="fa-solid fa-plus"></i> Agregar dimensión</button>
+          </div>
+          <div class="border-2 border-neutral-500 rounded-xl p-3 bg-neutral-200">
+            <label class="lbl" for="v2">Variable 2</label>
+            <input id="v2" class="inp" placeholder="Ej. Satisfacción laboral">
+            <div id="dims2" class="space-y-2 mt-3"></div>
+            <button type="button" class="btn text-white bg-neutral-700 hover:bg-neutral-600 mt-2" onclick="addDim(2)"><i class="fa-solid fa-plus"></i> Agregar dimensión</button>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="text-sm font-extrabold text-black mb-3 flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-neutral-500 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-book-open"></i></span> Autor metodológico</h2>
+        <select id="autor" class="inp" aria-label="Autor metodológico">
+          <option value="sampieri">Hernández Sampieri (Correlacional / Asociación)</option>
+          <option value="vara">Arístides Vara Horna (Causal / Influencia)</option>
+          <option value="villanueva">Luis Villanueva (Evaluativo / Impacto)</option>
+        </select>
+      </section>
+
+      <button type="button" class="btn w-full justify-center bg-gradient-to-r from-black to-neutral-700 hover:from-neutral-800 hover:to-neutral-600 text-white py-3 text-sm shadow-lg" onclick="formular(false, true)"><i class="fa-solid fa-gears"></i> Formular estructura metodológica</button>
+    </div>
+  </aside>
+
+  <!-- PANEL DERECHO: RESULTADOS -->
+  <section class="lg:col-span-8 space-y-6">
+
+    <div id="welcome" class="rounded-xl p-10 text-center no-print bg-gradient-to-br from-black via-neutral-900 to-neutral-700 text-white shadow-2xl border border-neutral-500">
+      <div class="w-20 h-20 mx-auto rounded-full bg-white flex items-center justify-center mb-4 shadow-lg"><i class="fa-solid fa-scroll text-3xl text-black"></i></div>
+      <h2 class="text-2xl font-extrabold mb-2">Bienvenido a la Plataforma de Formulación Metodológica</h2>
+      <p class="text-neutral-300 text-sm max-w-xl mx-auto mb-5">Completa la delimitación contextual, las variables con sus dimensiones y elige un autor metodológico. También puedes pulsar <b class="text-white">Cargar Ejemplo</b> para ver un caso completo.</p>
+      <div class="flex flex-wrap justify-center gap-2 text-xs font-bold">
+        <span class="px-3 py-1 rounded-full bg-white text-black">Títulos</span>
+        <span class="px-3 py-1 rounded-full bg-neutral-300 text-black">POH</span>
+        <span class="px-3 py-1 rounded-full bg-neutral-500 text-white">Operacionalización</span>
+        <span class="px-3 py-1 rounded-full bg-neutral-800 text-white border border-neutral-400">Matriz de consistencia</span>
+      </div>
+    </div>
+
+    <div id="results" class="space-y-6 hidden">
+      <div id="printHeader" class="print-only text-center mb-2">
+        <h2 class="text-lg font-bold">Matriz de Consistencia Metodológica</h2>
+        <p class="text-xs">Hecho por Jayson Gimer Caqui Chavez</p>
+      </div>
+
+      <!-- A) TÍTULOS -->
+      <div class="sec card p-5" id="secTitulos" style="border-top:6px solid #000">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <h2 class="text-lg font-extrabold text-black flex items-center gap-2"><span class="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center text-sm">A</span> Títulos propuestos por alcance</h2>
+          <button type="button" class="btn bg-neutral-200 hover:bg-neutral-300 text-black no-print py-1" onclick="restaurarTitulos()"><i class="fa-solid fa-rotate"></i> Regenerar títulos</button>
+        </div>
+        <p class="text-xs text-neutral-500 mb-4">Cada título es editable. Tus cambios manuales se conservan aunque actualices dimensiones o el autor.</p>
+        <div id="titulos" class="space-y-5"></div>
+      </div>
+
+      <!-- B) POH -->
+      <div class="sec card p-5" id="secPOH" style="border-top:6px solid #404040">
+        <h2 class="text-lg font-extrabold text-black mb-1 flex items-center gap-2"><span class="w-8 h-8 rounded-full bg-neutral-700 text-white flex items-center justify-center text-sm">B</span> Formulación POH</h2>
+        <p id="pohAutor" class="text-xs text-neutral-500 mb-4"></p>
+        <div id="poh" class="space-y-4"></div>
+      </div>
+
+      <!-- C) OPERACIONALIZACIÓN -->
+      <div class="sec card p-5" id="secOV" style="border-top:6px solid #737373">
+        <h2 class="text-lg font-extrabold text-black mb-4 flex items-center gap-2"><span class="w-8 h-8 rounded-full bg-neutral-500 text-white flex items-center justify-center text-sm">C</span> Operacionalización de variables</h2>
+        <div class="overflow-x-auto"><table class="tbl" id="tablaOV"></table></div>
+      </div>
+
+      <!-- D) MATRIZ -->
+      <div class="sec card p-5" id="secMatriz" style="border-top:6px solid #000">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg font-extrabold text-black flex items-center gap-2"><span class="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center text-sm">D</span> Matriz de consistencia metodológica</h2>
+          <button type="button" class="btn bg-gradient-to-r from-black to-neutral-700 hover:from-neutral-800 hover:to-neutral-600 text-white shadow no-print" onclick="imprimirMatriz()"><i class="fa-solid fa-print"></i> Imprimir Matriz</button>
+        </div>
+        <div class="overflow-x-auto"><table class="tbl" id="tablaMatriz"></table></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="bg-gradient-to-r from-black via-neutral-900 to-neutral-700 text-neutral-300 text-center text-xs py-4 mt-6 border-t-4 border-white">
+  Plataforma de Formulación Metodológica &mdash; Hecho por <b class="text-white">Jayson Gimer Caqui Chavez</b>
+</footer>
+
+<div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- Estado y utilidades ---------- */
+const S = {
+  d1: [],
+  d2: [],
+  res: null,
+  key: null,
+  titulosManuales: null
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Minúsculas que respetan siglas (ej. SENATI, UNASAM, MPH) */
+const low = s => s.split(/(\s+)/).map(w => /^[A-ZÁÉÍÓÚÑ]{2,}[.,;:]?$/.test(w) ? w : w.toLowerCase()).join('');
+
+let toastTimer, updTimer;
+
+function showToast(msg, err) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.className = 'toast', 2600);
+}
+
+function autoGrow(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; }
+function growAll() { document.querySelectorAll('#titulos textarea').forEach(autoGrow); }
+
+/* ---------- Dimensiones dinámicas ---------- */
+function renderDims(k) {
+  const box = $('dims' + k);
+  const arr = S['d' + k];
+  box.innerHTML = arr.map((d, i) => `
+    <div class="flex gap-2 items-center">
+      <input class="inp" value="${esc(d)}" placeholder="Dimensión ${i + 1}" aria-label="Dimensión ${i + 1} de la Variable ${k}" oninput="setDim(${k},${i},this.value)">
+      <button type="button" class="btn text-red-800 bg-white border border-red-300 hover:bg-red-50 px-2" title="Eliminar dimensión" aria-label="Eliminar dimensión ${i + 1} de la Variable ${k}" onclick="delDim(${k},${i})"><i class="fa-solid fa-trash-can"></i></button>
+    </div>`).join('');
+}
+function addDim(k) {
+  S['d' + k].push('');
+  renderDims(k);
+  const ins = $('dims' + k).querySelectorAll('input');
+  if (ins.length) ins[ins.length - 1].focus();
+  programarActualizacion();
+}
+function delDim(k, i) {
+  S['d' + k].splice(i, 1);
+  renderDims(k);
+  programarActualizacion();
+}
+function setDim(k, i, v) {
+  S['d' + k][i] = v;
+  programarActualizacion();
+}
+
+/* ---------- Lectura de datos ---------- */
+function leerDatos() {
+  const g = id => $(id).value.trim();
+  return {
+    org: g('org'), artOrg: $('artOrg').value,
+    pob: g('pob'), artPob: $('artPob').value,
+    lugar: g('lugar'), anio: g('anio'),
+    v1: g('v1'), v2: g('v2'),
+    autor: $('autor').value,
+    d1: S.d1.map(x => x.trim()).filter(Boolean),
+    d2: S.d2.map(x => x.trim()).filter(Boolean)
+  };
+}
+
+function contexto(d) {
+  const partes = [];
+  if (d.pob) {
+    partes.push((d.artPob ? d.artPob + ' ' : '') + low(d.pob));
+  }
+  if (d.org) {
+    partes.push((d.artOrg ? d.artOrg + ' ' : '') + d.org);
+  }
+  const base = partes.length ? 'en ' + partes.join(' ') : '';
+  const cola = [d.lugar, d.anio].filter(Boolean).join(', ');
+  return [base, cola].filter(Boolean).join(', ');
+}
+
+/* ---------- Lógica metodológica ---------- */
+function generarTitulos(d) {
+  const v2 = low(d.v2);
+  const ctx = contexto(d) + '.';
+  return [
+    { grupo: 'Alcance correlacional', h: 'text-black border-black', ta: 'border-left:6px solid #000', items: [
+      { et: "Conector 'Y'", txt: `${d.v1} y ${v2} ${ctx}` },
+      { et: "'Y su relación con'", txt: `${d.v1} y su relación con la ${v2} ${ctx}` },
+      { et: "Asociación (asociad@)", txt: `${d.v1} asociada a la ${v2} ${ctx}` }
+    ]},
+    { grupo: 'Alcance explicativo', h: 'text-neutral-700 border-neutral-600', ta: 'border-left:6px solid #525252', items: [
+      { et: "'Y su influencia en'", txt: `${d.v1} y su influencia en la ${v2} ${ctx}` },
+      { et: "'Y su incidencia en'", txt: `${d.v1} y su incidencia en la ${v2} ${ctx}` },
+      { et: "'Y su impacto en'", txt: `${d.v1} y su impacto en la ${v2} ${ctx}` }
+    ]}
+  ];
+}
+
+function generarPOH(d) {
+  const v1 = low(d.v1), v2 = low(d.v2);
+  const ctx = contexto(d);
+  const A = {
+    sampieri: {
+      nombre: 'Hernández Sampieri — Enfoque correlacional / asociación',
+      pg: `¿Cuál es la relación entre ${v1} y ${v2} ${ctx}?`,
+      og: `Determinar la relación entre ${v1} y ${v2} ${ctx}.`,
+      hg: `Existe relación significativa entre ${v1} y ${v2} ${ctx}.`,
+      pe: x => `¿Cuál es la relación entre la dimensión ${x} de ${v1} y ${v2} ${ctx}?`,
+      oe: x => `Determinar la relación entre la dimensión ${x} de ${v1} y ${v2} ${ctx}.`,
+      he: x => `Existe relación significativa entre la dimensión ${x} de ${v1} y ${v2} ${ctx}.`
+    },
+    vara: {
+      nombre: 'Arístides Vara Horna — Enfoque causal / influencia',
+      pg: `¿De qué manera influye ${v1} en ${v2} ${ctx}?`,
+      og: `Determinar la influencia de ${v1} en ${v2} ${ctx}.`,
+      hg: `${d.v1} influye significativamente en ${v2} ${ctx}.`,
+      pe: x => `¿De qué manera influye la dimensión ${x} de ${v1} en ${v2} ${ctx}?`,
+      oe: x => `Determinar la influencia de la dimensión ${x} de ${v1} en ${v2} ${ctx}.`,
+      he: x => `La dimensión ${x} de ${v1} influye significativamente en ${v2} ${ctx}.`
+    },
+    villanueva: {
+      nombre: 'Luis Villanueva — Enfoque evaluativo / impacto',
+      pg: `¿Cuál es el impacto de ${v1} en ${v2} ${ctx}?`,
+      og: `Evaluar el impacto de ${v1} en ${v2} ${ctx}.`,
+      hg: `${d.v1} genera un impacto positivo y significativo en ${v2} ${ctx}.`,
+      pe: x => `¿Cuál es el impacto de la dimensión ${x} de ${v1} en ${v2} ${ctx}?`,
+      oe: x => `Evaluar el impacto de la dimensión ${x} de ${v1} en ${v2} ${ctx}.`,
+      he: x => `La dimensión ${x} de ${v1} genera un impacto positivo y significativo en ${v2} ${ctx}.`
+    }
+  }[d.autor];
+  const dims = d.d1.map(low);
+  return {
+    nombre: A.nombre,
+    pg: A.pg, og: A.og, hg: A.hg,
+    pe: dims.map(A.pe), oe: dims.map(A.oe), he: dims.map(A.he)
+  };
+}
+
+/* ---------- Renderizado ---------- */
+function capturarEdicionesTitulos() {
+  const vals = ['t0','t1','t2','t3','t4','t5'].map(id => $(id) ? $(id).value : null);
+  if (vals.some(v => v !== null)) {
+    S.titulosManuales = vals;
+  }
+}
+
+function renderTitulos(grupos, usarManuales = true) {
+  const generados = [];
+  grupos.forEach(g => g.items.forEach(it => generados.push(it.txt)));
+
+  let idx = 0;
+  $('titulos').innerHTML = grupos.map(g => `
+    <div>
+      <h3 class="text-sm font-extrabold ${g.h} border-b-2 pb-1 mb-3 uppercase tracking-wide">${g.grupo}</h3>
+      <div class="space-y-3">
+      ${g.items.map(it => {
+        const i = idx++;
+        const id = 't' + i;
+        const val = (usarManuales && S.titulosManuales && S.titulosManuales[i] !== null)
+          ? S.titulosManuales[i]
+          : it.txt;
+        return `
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="${id}" class="text-xs font-bold text-neutral-600">${it.et}</label>
+            <button type="button" class="btn bg-black hover:bg-neutral-700 text-white no-print py-1" onclick="copiar('${id}')"><i class="fa-regular fa-copy"></i> Copiar</button>
+          </div>
+          <textarea id="${id}" rows="2" class="inp leading-relaxed" style="${g.ta}" oninput="onEditarTitulo(${i}, this)">${esc(val)}</textarea>
+        </div>`;
+      }).join('')}
+      </div>
+    </div>`).join('');
+
+  if (!usarManuales || !S.titulosManuales) {
+    S.titulosManuales = generados;
+  }
+}
+
+function onEditarTitulo(i, el) {
+  autoGrow(el);
+  if (!S.titulosManuales) S.titulosManuales = Array(6).fill(null);
+  S.titulosManuales[i] = el.value;
+}
+
+function restaurarTitulos() {
+  if (!S.res) return;
+  S.titulosManuales = null;
+  renderTitulos(generarTitulos(S.res.d), false);
+  growAll();
+  showToast('Títulos regenerados según los parámetros actuales');
+}
+
+function renderPOH(p) {
+  $('pohAutor').textContent = 'Autor seleccionado: ' + p.nombre;
+  const bloque = (titulo, hdr, brd, g, arr) => `
+    <div class="border-2 ${brd} rounded-xl overflow-hidden">
+      <div class="${hdr} text-white text-sm font-bold px-4 py-2 uppercase tracking-wide">${titulo}</div>
+      <div class="p-4 text-sm space-y-2">
+        <p class="font-semibold text-black">${esc(g)}</p>
+        ${arr.length ? `<ol class="list-decimal pl-5 space-y-1 text-neutral-700">${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : '<p class="text-xs text-neutral-400">Agrega dimensiones a la Variable 1 para generar los específicos.</p>'}
+      </div>
+    </div>`;
+  $('poh').innerHTML =
+    bloque('Problema general y específicos', 'bg-black', 'border-black', p.pg, p.pe) +
+    bloque('Objetivo general y específicos', 'bg-neutral-700', 'border-neutral-600', p.og, p.oe) +
+    bloque('Hipótesis general y específicas', 'bg-neutral-500', 'border-neutral-400', p.hg, p.he);
+}
+
+function filasOV(nombre, tag, dims, bg, fg) {
+  const cab = `<td rowspan="${Math.max(dims.length, 1)}" class="font-bold w-1/4" style="background:${bg};color:${fg}">${tag}: ${esc(nombre)}</td>`;
+  if (!dims.length) return `<tr>${cab}<td>—</td><td>—</td></tr>`;
+  let n = 1;
+  return dims.map((x, i) => {
+    const a = n, b = n + 1; n += 2;
+    return `<tr>${i === 0 ? cab : ''}<td>${esc(x)}</td><td>Ítems ${a} y ${b} (Evaluación de ${esc(low(x))})</td></tr>`;
+  }).join('');
+}
+
+function renderOV(d) {
+  $('tablaOV').innerHTML = `
+    <thead><tr><th>Variable</th><th>Dimensiones</th><th>Ítems propuestos</th></tr></thead>
+    <tbody>${filasOV(d.v1, 'V1', d.d1, '#e5e5e5', '#000')}${filasOV(d.v2, 'V2', d.d2, '#d4d4d4', '#171717')}</tbody>`;
+}
+
+function renderMatriz(p) {
+  const lista = arr => arr.length ? `<ol class="list-decimal pl-5 space-y-2">${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : '—';
+  $('tablaMatriz').innerHTML = `
+    <thead><tr><th class="w-1/3">Problemas</th><th class="w-1/3">Objetivos</th><th class="w-1/3">Hipótesis</th></tr></thead>
+    <tbody>
+      <tr class="sub"><td colspan="3">General</td></tr>
+      <tr><td>${esc(p.pg)}</td><td>${esc(p.og)}</td><td>${esc(p.hg)}</td></tr>
+      <tr class="sub"><td colspan="3">Específicos</td></tr>
+      <tr><td>${lista(p.pe)}</td><td>${lista(p.oe)}</td><td>${lista(p.he)}</td></tr>
+    </tbody>`;
+}
+
+/* ---------- Acciones principales ---------- */
+function formular(auto = false, forzarRegenerarTitulos = false) {
+  const d = leerDatos();
+  const falta = [['org','la organización'],['pob','la población'],['lugar','el lugar'],['anio','el año'],['v1','la Variable 1'],['v2','la Variable 2']].find(([k]) => !d[k]);
+  if (falta) { if (!auto) showToast('Completa ' + falta[1] + ' para formular.', true); return false; }
+  if (!/^\d{4}(\s*[-–/]\s*(\d{2,4}|I{1,2}))?$/i.test(d.anio)) {
+    if (!auto) showToast('El año debe tener 4 dígitos (ej. 2026) o un rango/semestre válido (ej. 2025-2026 o 2026-I).', true);
+    return false;
+  }
+  const key = JSON.stringify(d);
+  if (auto && key === S.key && !forzarRegenerarTitulos) return true;
+
+  if (forzarRegenerarTitulos) {
+    S.titulosManuales = null;
+  } else {
+    capturarEdicionesTitulos();
+  }
+
+  const poh = generarPOH(d);
+  S.res = { d, poh };
+  S.key = key;
+
+  $('welcome').classList.add('hidden');
+  $('results').classList.remove('hidden');
+  renderTitulos(generarTitulos(d), !forzarRegenerarTitulos);
+  renderPOH(poh);
+  renderOV(d);
+  renderMatriz(poh);
+  growAll();
+  if (!auto) showToast('Estructura metodológica formulada');
+  return true;
+}
+
+function programarActualizacion() {
+  if (!S.res) return;
+  clearTimeout(updTimer);
+  updTimer = setTimeout(() => formular(true, false), 350);
+}
+const panelForm = document.querySelector('aside');
+panelForm.addEventListener('input', programarActualizacion);
+panelForm.addEventListener('change', programarActualizacion);
+
+function cargarEjemplo() {
+  $('org').value = 'Municipalidad Provincial de Huaraz';
+  $('artOrg').value = 'de la';
+  $('pob').value = 'trabajadores administrativos';
+  $('artPob').value = 'los';
+  $('lugar').value = 'Áncash';
+  $('anio').value = '2026';
+  $('v1').value = 'Salario emocional';
+  $('v2').value = 'Satisfacción laboral';
+  S.d1 = ['Reconocimiento', 'Balance vida-trabajo'];
+  S.d2 = ['Condiciones del trabajo', 'Compensación y beneficios'];
+  $('autor').value = 'sampieri';
+  S.titulosManuales = null;
+  renderDims(1); renderDims(2);
+  if (formular(false, true)) showToast('Ejemplo cargado');
+}
+
+function limpiarFormulario() {
+  clearTimeout(updTimer);
+  ['org','pob','lugar','anio','v1','v2'].forEach(id => $(id).value = '');
+  $('artOrg').value = 'de la';
+  $('artPob').value = 'los';
+  $('autor').value = 'sampieri';
+  S.d1 = []; S.d2 = []; S.res = null; S.key = null; S.titulosManuales = null;
+  renderDims(1); renderDims(2);
+  $('results').classList.add('hidden');
+  $('welcome').classList.remove('hidden');
+  showToast('Formulario restablecido');
+}
+
+function copiar(id) {
+  const el = $(id);
+  const ok = () => showToast('Título copiado al portapapeles');
+  const fallback = () => {
+    try { el.focus(); el.select(); return document.execCommand('copy'); } catch (e) { return false; }
+  };
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(el.value).then(ok).catch(() => {
+      fallback() ? ok() : showToast('No se pudo copiar. Selecciona el texto y usa Ctrl+C.', true);
+    });
+  } else {
+    fallback() ? ok() : showToast('No se pudo copiar. Selecciona el texto y usa Ctrl+C.', true);
+  }
+}
+
+/* ---------- Impresión ---------- */
+window.addEventListener('beforeprint', growAll);
+window.addEventListener('afterprint', () => document.body.classList.remove('pm'));
+
+function imprimirMatriz() {
+  document.body.classList.add('pm');
+  window.print();
+}
+
+/* ---------- Exportación ---------- */
+function exportarTodoTXT() {
+  if (!S.res) { showToast('Primero formula la estructura.', true); return; }
+  capturarEdicionesTitulos();
+  if (JSON.stringify(leerDatos()) !== S.key) {
+    if (!formular(false, false)) return;
+  }
+
+  const { d, poh } = S.res;
+  const L = '='.repeat(70), l = '-'.repeat(70);
+  const t = [];
+  t.push(L, 'PLATAFORMA DE FORMULACIÓN METODOLÓGICA', 'Hecho por Jayson Gimer Caqui Chavez', L, '');
+  t.push('DELIMITACIÓN CONTEXTUAL', l,
+    'Organización: ' + d.org, 'Población: ' + d.pob, 'Lugar: ' + d.lugar, 'Año: ' + d.anio, '');
+  t.push('VARIABLES', l,
+    'Variable 1: ' + d.v1, 'Dimensiones V1: ' + (d.d1.join('; ') || '—'),
+    'Variable 2: ' + d.v2, 'Dimensiones V2: ' + (d.d2.join('; ') || '—'), '');
+  t.push('A) TÍTULOS PROPUESTOS', l);
+  const tit = ['t0','t1','t2','t3','t4','t5'].map((id, i) => $(id) ? $(id).value : (S.titulosManuales?.[i] ?? ''));
+  t.push('Alcance correlacional:', '  1. ' + tit[0], '  2. ' + tit[1], '  3. ' + tit[2], '',
+         'Alcance explicativo:', '  1. ' + tit[3], '  2. ' + tit[4], '  3. ' + tit[5], '');
+  t.push('B) FORMULACIÓN POH (' + poh.nombre + ')', l);
+  t.push('Problema general: ' + poh.pg, 'Objetivo general: ' + poh.og, 'Hipótesis general: ' + poh.hg, '');
+  t.push('Problemas específicos:'); poh.pe.forEach((x, i) => t.push('  ' + (i + 1) + '. ' + x));
+  t.push('', 'Objetivos específicos:'); poh.oe.forEach((x, i) => t.push('  ' + (i + 1) + '. ' + x));
+  t.push('', 'Hipótesis específicas:'); poh.he.forEach((x, i) => t.push('  ' + (i + 1) + '. ' + x));
+  t.push('', 'C) OPERACIONALIZACIÓN DE VARIABLES', l);
+  [['V1', d.v1, d.d1], ['V2', d.v2, d.d2]].forEach(([tag, nom, dims]) => {
+    t.push(tag + ': ' + nom);
+    if (!dims.length) t.push('  (sin dimensiones)');
+    let n = 1;
+    dims.forEach(x => { t.push('  - ' + x + ' → Ítems ' + n + ' y ' + (n + 1) + ' (Evaluación de ' + low(x) + ')'); n += 2; });
+  });
+  t.push('', 'D) MATRIZ DE CONSISTENCIA METODOLÓGICA', l, 'GENERAL',
+    '  Problema:   ' + poh.pg, '  Objetivo:   ' + poh.og, '  Hipótesis:  ' + poh.hg, '', 'ESPECÍFICOS');
+  if (!poh.pe.length) t.push('  (sin dimensiones en la Variable 1)');
+  poh.pe.forEach((x, i) => {
+    t.push('  ' + (i + 1) + '. Problema:  ' + x, '     Objetivo:  ' + poh.oe[i], '     Hipótesis: ' + poh.he[i], '');
+  });
+  t.push('', L, 'Documento generado por: Jayson Gimer Caqui Chavez', L);
+
+  const blob = new Blob(['\ufeff' + t.join('\r\n')], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'formulacion-metodologica.txt';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  showToast('Archivo .txt exportado');
+}
+
+/* ---------- Inicio ---------- */
+window.addEventListener('resize', growAll);
+renderDims(1); renderDims(2);
+</script>
+</body>
+</html>
