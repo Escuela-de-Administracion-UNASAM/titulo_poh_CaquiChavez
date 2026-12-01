@@ -1,587 +1,1759 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Plataforma de Formulación Metodológica</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  body { font-family: 'Inter', sans-serif; color: #0a0a0a; min-height: 100vh;
-         background: linear-gradient(180deg, #d4d4d4 0%, #f5f5f5 40%, #e5e5e5 100%); background-attachment: fixed; }
-  .inp { width: 100%; border: 1px solid #737373; border-radius: .5rem; padding: .55rem .8rem; font-size: .875rem; background: #fff; color: #0a0a0a; transition: all .15s; }
-  .inp:focus { outline: none; border-color: #000; box-shadow: 0 0 0 3px #a3a3a3; }
-  textarea.inp { resize: none; overflow: hidden; }
-  .lbl { display: block; font-size: .75rem; font-weight: 700; color: #262626; margin-bottom: .25rem; letter-spacing: .02em; }
-  .btn { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 700; padding: .5rem .9rem; border-radius: .5rem; transition: all .15s; cursor: pointer; }
-  .btn:hover { transform: translateY(-1px); }
-  .tbl { width: 100%; border-collapse: collapse; font-size: .85rem; }
-  .tbl th { background: linear-gradient(90deg, #000, #404040); color: #fff; text-align: left; padding: .7rem .8rem; border: 1px solid #171717; font-weight: 700; letter-spacing: .03em; }
-  .tbl td { border: 1px solid #a3a3a3; padding: .65rem .8rem; vertical-align: top; background: #fff; }
-  .tbl tr.sub td { background: #262626; font-weight: 800; color: #fff; letter-spacing: .04em; text-transform: uppercase; font-size: .75rem; }
-  .card { background: #fff; border: 1px solid #a3a3a3; border-radius: .75rem; box-shadow: 0 6px 18px rgba(0,0,0,.14); }
-  .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: #000; color: #fff; padding: .75rem 1.2rem; border-radius: .6rem; font-size: .85rem; font-weight: 700; opacity: 0; transform: translateY(10px); transition: all .25s; pointer-events: none; z-index: 60; border-left: 5px solid #fff; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
-  .toast.show { opacity: 1; transform: translateY(0); }
-  .toast.err { background: #7f1d1d; }
-  .print-only { display: none; }
-  @media print {
-    @page { margin: 14mm; }
-    body { background: #fff !important; }
-    header, footer { display: none !important; }
-    .no-print { display: none !important; }
-    .print-only { display: block !important; }
-    .card { box-shadow: none; border: none; }
-    main { display: block !important; }
-    section { width: 100% !important; }
-    body.pm .sec:not(#secMatriz) { display: none !important; }
-    .tbl th { background: #000 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .tbl tr.sub td { background: #262626 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .tbl td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    tr { page-break-inside: avoid; }
-    textarea { border: none !important; }
-  }
-</style>
-</head>
-<body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Plataforma de Formulación Metodológica — Jayson Gimer Caqui Chavez</title>
+    <meta name="description" content="Plataforma para formular títulos, POH, operacionalización y matriz de consistencia. Guarda y gestiona tus proyectos metodológicos." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+        --font-display: 'Fraunces', serif;
+      }
 
-<!-- HEADER -->
-<header class="bg-gradient-to-r from-black via-neutral-900 to-neutral-700 text-white shadow-xl border-b-4 border-white">
-  <div class="max-w-screen-2xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <div class="w-12 h-12 rounded-xl bg-white text-black flex items-center justify-center text-xl shadow-lg"><i class="fa-solid fa-flask"></i></div>
-      <div>
-        <h1 class="text-base sm:text-xl font-extrabold leading-tight tracking-tight">Plataforma de Formulación Metodológica</h1>
-        <p class="text-xs text-neutral-300">Títulos · POH · Operacionalización · Matriz &mdash; Hecho por <b class="text-white">Jayson Gimer Caqui Chavez</b></p>
-      </div>
-    </div>
-    <div class="flex flex-wrap gap-2 no-print">
-      <button type="button" class="btn bg-white hover:bg-neutral-200 text-black shadow" onclick="cargarEjemplo()"><i class="fa-solid fa-wand-magic-sparkles"></i> Cargar Ejemplo</button>
-      <button type="button" class="btn bg-neutral-800 hover:bg-neutral-700 text-white border border-neutral-400" onclick="limpiarFormulario()"><i class="fa-solid fa-eraser"></i> Limpiar</button>
-      <button type="button" class="btn bg-neutral-600 hover:bg-neutral-500 text-white border border-neutral-300 shadow" onclick="exportarTodoTXT()"><i class="fa-solid fa-file-arrow-down"></i> Exportar (.TXT)</button>
-    </div>
-  </div>
-</header>
+      html { scroll-behavior: smooth; }
 
-<main class="max-w-screen-2xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      body {
+        font-family: 'Inter', sans-serif;
+        color: #0a0a0a;
+        min-height: 100vh;
+        background: linear-gradient(180deg, #d6d6d6 0%, #f4f4f4 36%, #e7e7e7 70%, #d9d9d9 100%);
+        background-attachment: fixed;
+      }
 
-  <!-- PANEL IZQUIERDO: FORMULARIO -->
-  <aside class="lg:col-span-4 no-print">
-    <div class="card p-5 space-y-5 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto" style="border-top:6px solid #000">
-      <section>
-        <h2 class="text-sm font-extrabold text-black mb-3 flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-black text-white flex items-center justify-center text-xs"><i class="fa-solid fa-location-dot"></i></span> Delimitación contextual</h2>
-        <div class="space-y-3">
-          <div>
-            <label class="lbl" for="org">Organización</label>
-            <div class="grid grid-cols-3 gap-2">
-              <select id="artOrg" class="inp" aria-label="Preposición y artículo de la organización">
-                <option value="de la">de la</option>
-                <option value="del">del</option>
-                <option value="de los">de los</option>
-                <option value="de las">de las</option>
-                <option value="de">de (sin artículo)</option>
-              </select>
-              <input id="org" class="inp col-span-2" placeholder="Ej. Municipalidad Provincial de Huaraz">
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background-image: radial-gradient(circle at 1px 1px, rgba(0,0,0,.07) 1px, transparent 0);
+        background-size: 26px 26px;
+        mask-image: linear-gradient(180deg, black 0%, transparent 70%);
+      }
+
+      ::selection { background: #000; color: #fff; }
+
+      .inp {
+        width: 100%;
+        border: 1px solid #737373;
+        border-radius: .65rem;
+        padding: .6rem .85rem;
+        font-size: .875rem;
+        background: #fff;
+        color: #0a0a0a;
+        transition: all .15s ease;
+      }
+      .inp::placeholder { color: #a3a3a3; }
+      .inp:focus { outline: none; border-color: #000; box-shadow: 0 0 0 3px #c9c9c9; }
+      .inp:hover:not(:focus) { border-color: #525252; }
+      textarea.inp { resize: none; overflow: hidden; line-height: 1.55; }
+      select.inp { cursor: pointer; }
+
+      .lbl {
+        display: block;
+        font-size: .72rem;
+        font-weight: 800;
+        color: #262626;
+        margin-bottom: .3rem;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        text-align: center;
+      }
+
+      .tbl { width: 100%; border-collapse: collapse; font-size: .85rem; }
+      .tbl th {
+        background: linear-gradient(90deg, #000, #3f3f3f);
+        color: #fff;
+        text-align: center;
+        padding: .75rem .85rem;
+        border: 1px solid #171717;
+        font-weight: 700;
+        letter-spacing: .03em;
+        font-size: .78rem;
+        text-transform: uppercase;
+      }
+      .tbl td { border: 1px solid #a3a3a3; padding: .7rem .85rem; vertical-align: top; background: #fff; line-height: 1.55; }
+      .tbl tr.sub td {
+        background: #262626;
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        font-size: .72rem;
+        text-align: center;
+      }
+
+      .card {
+        background: rgba(255,255,255,.96);
+        backdrop-filter: blur(8px);
+        border: 1px solid #a3a3a3;
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08);
+      }
+
+      .tab-btn {
+        font-size: .76rem;
+        font-weight: 700;
+        padding: .5rem .9rem;
+        border-radius: .6rem;
+        border: 1px solid #525252;
+        background: #fff;
+        color: #171717;
+        cursor: pointer;
+        transition: all .15s;
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+      }
+      .tab-btn:hover { background: #e5e5e5; transform: translateY(-1px); }
+      .tab-btn.active { background: #000; color: #fff; border-color: #000; box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+
+      .btn-press:active { transform: scale(.97); }
+
+      .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+      .scroll-thin::-webkit-scrollbar-track { background: transparent; }
+      .scroll-thin::-webkit-scrollbar-thumb { background: #a3a3a3; border-radius: 99px; }
+
+      @keyframes slide-up {
+        from { opacity: 0; transform: translateY(16px) scale(.98); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      @keyframes fade-in {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes toast-in {
+        from { opacity: 0; transform: translateY(12px) scale(.96); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .anim-slide-up { animation: slide-up .35s cubic-bezier(.22,1,.36,1) both; }
+      .anim-fade-in { animation: fade-in .25s ease both; }
+      .anim-toast-in { animation: toast-in .25s cubic-bezier(.22,1,.36,1) both; }
+
+      @keyframes pulse-dot {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: .5; transform: scale(.8); }
+      }
+      .pulse-dot { animation: pulse-dot 1.6s ease-in-out infinite; }
+
+      .print-only { display: none; }
+
+      @media print {
+        @page { margin: 12mm; }
+        body { background: #fff !important; }
+        body::before { display: none; }
+        header, footer { display: none !important; }
+        .no-print { display: none !important; }
+        .print-only { display: block !important; }
+        .card { box-shadow: none !important; border: none !important; background: #fff !important; }
+        main { display: block !important; }
+        section { width: 100% !important; }
+        #results .sec { display: block !important; }
+        body.pm .sec:not(#secMatriz) { display: none !important; }
+        body.pm #secMatriz { border: none !important; padding: 0 !important; }
+        .tbl th {
+          background: #000 !important; color: #fff !important;
+          -webkit-print-color-adjust: exact; print-color-adjust: exact;
+        }
+        .tbl tr.sub td {
+          background: #262626 !important; color: #fff !important;
+          -webkit-print-color-adjust: exact; print-color-adjust: exact;
+        }
+        .tbl td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        tr { page-break-inside: avoid; }
+        textarea { border: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root">Cargando aplicación...</div>
+
+    <script type="text/babel" data-type="module">
+      import React, { useState, useEffect, useRef, useMemo, useCallback, Fragment } from 'https://esm.sh/react@19.2.0';
+      import { createRoot } from 'https://esm.sh/react-dom@19.2.0/client?deps=react@19.2.0';
+      import {
+        FlaskConical, WandSparkles, Eraser, FileDown, Save, FolderOpen, Plus, Trash2,
+        Copy, RotateCcw, Printer, Check, X, Search, CalendarDays, MapPin, Network,
+        BookOpen, Cog, ScrollText, ChevronRight, CircleAlert, CloudUpload, Download,
+        Pencil, CopyPlus, HardDrive, FileJson, CircleCheck, Layers, Building2, Users,
+        History, LoaderCircle
+      } from 'https://esm.sh/lucide-react@0.468.0?deps=react@19.2.0';
+
+      const AUTORES = {
+        sampieri: {
+          label: 'Hernández Sampieri (Correlacional / Asociación)',
+          short: 'Sampieri',
+          desc: 'Enfoque correlacional: mide el grado de asociación entre variables.',
+        },
+        vara: {
+          label: 'Arístides Vara Horna (Causal / Influencia)',
+          short: 'Vara Horna',
+          desc: 'Enfoque causal: explica de qué manera una variable influye en otra.',
+        },
+        villanueva: {
+          label: 'Luis Villanueva (Evaluativo / Impacto)',
+          short: 'Villanueva',
+          desc: 'Enfoque evaluativo: valora el impacto generado por una variable.',
+        },
+      };
+
+      const emptyForm = () => ({
+        org: '',
+        artOrg: 'de la',
+        pob: '',
+        artPob: 'los',
+        lugar: '',
+        anio: '',
+        v1: '',
+        v2: '',
+        autor: 'sampieri',
+        d1: [],
+        d2: [],
+      });
+
+      const exampleForm = () => ({
+        org: 'Municipalidad Provincial de Huaraz',
+        artOrg: 'de la',
+        pob: 'trabajadores administrativos',
+        artPob: 'los',
+        lugar: 'Áncash',
+        anio: '2026',
+        v1: 'Salario emocional',
+        v2: 'Satisfacción laboral',
+        autor: 'sampieri',
+        d1: ['Reconocimiento', 'Balance vida-trabajo'],
+        d2: ['Condiciones del trabajo', 'Compensación y beneficios'],
+      });
+
+      const low = (s) =>
+        s
+          .split(/(\s+)/)
+          .map((w) => (/^[A-ZÁÉÍÓÚÑ]{2,}[.,;:]?$/.test(w) ? w : w.toLowerCase()))
+          .join('');
+
+      function contexto(d) {
+        const partes = [];
+        if (d.pob) partes.push((d.artPob ? d.artPob + ' ' : '') + low(d.pob));
+        if (d.org) partes.push((d.artOrg ? d.artOrg + ' ' : '') + d.org);
+        const base = partes.length ? 'en ' + partes.join(' ') : '';
+        const cola = [d.lugar, d.anio].filter(Boolean).join(', ');
+        return [base, cola].filter(Boolean).join(', ');
+      }
+
+      function generarTitulos(d) {
+        const v2 = low(d.v2);
+        const ctx = contexto(d) + '.';
+        return [
+          {
+            grupo: 'Alcance correlacional',
+            items: [
+              { et: "Conector 'Y'", txt: `${d.v1} y ${v2} ${ctx}` },
+              { et: "'Y su relación con'", txt: `${d.v1} y su relación con la ${v2} ${ctx}` },
+              { et: 'Asociación (asociad@)', txt: `${d.v1} asociada a la ${v2} ${ctx}` },
+            ],
+          },
+          {
+            grupo: 'Alcance explicativo',
+            items: [
+              { et: "'Y su influencia en'", txt: `${d.v1} y su influencia en la ${v2} ${ctx}` },
+              { et: "'Y su incidencia en'", txt: `${d.v1} y su incidencia en la ${v2} ${ctx}` },
+              { et: "'Y su impacto en'", txt: `${d.v1} y su impacto en la ${v2} ${ctx}` },
+            ],
+          },
+        ];
+      }
+
+      function generarPOH(d) {
+        const v1 = low(d.v1);
+        const v2 = low(d.v2);
+        const ctx = contexto(d);
+        const map = {
+          sampieri: {
+            nombre: 'Hernández Sampieri — Enfoque correlacional / asociación',
+            pg: `¿Cuál es la relación entre ${v1} y ${v2} ${ctx}?`,
+            og: `Determinar la relación entre ${v1} y ${v2} ${ctx}.`,
+            hg: `Existe relación significativa entre ${v1} y ${v2} ${ctx}.`,
+            pe: (x) => `¿Cuál es la relación entre la dimensión ${x} de ${v1} y ${v2} ${ctx}?`,
+            oe: (x) => `Determinar la relación entre la dimensión ${x} de ${v1} y ${v2} ${ctx}.`,
+            he: (x) => `Existe relación significativa entre la dimensión ${x} de ${v1} y ${v2} ${ctx}.`,
+          },
+          vara: {
+            nombre: 'Arístides Vara Horna — Enfoque causal / influencia',
+            pg: `¿De qué manera influye ${v1} en ${v2} ${ctx}?`,
+            og: `Determinar la influencia de ${v1} en ${v2} ${ctx}.`,
+            hg: `${d.v1} influye significativamente en ${v2} ${ctx}.`,
+            pe: (x) => `¿De qué manera influye la dimensión ${x} de ${v1} en ${v2} ${ctx}?`,
+            oe: (x) => `Determinar la influencia de la dimensión ${x} de ${v1} en ${v2} ${ctx}.`,
+            he: (x) => `La dimensión ${x} de ${v1} influye significativamente en ${v2} ${ctx}.`,
+          },
+          villanueva: {
+            nombre: 'Luis Villanueva — Enfoque evaluativo / impacto',
+            pg: `¿Cuál es el impacto de ${v1} en ${v2} ${ctx}?`,
+            og: `Evaluar el impacto de ${v1} en ${v2} ${ctx}.`,
+            hg: `${d.v1} genera un impacto positivo y significativo en ${v2} ${ctx}.`,
+            pe: (x) => `¿Cuál es el impacto de la dimensión ${x} de ${v1} en ${v2} ${ctx}?`,
+            oe: (x) => `Evaluar el impacto de la dimensión ${x} de ${v1} en ${v2} ${ctx}.`,
+            he: (x) => `La dimensión ${x} de ${v1} genera un impacto positivo y significativo en ${v2} ${ctx}.`,
+          },
+        };
+        const A = map[d.autor];
+        const dims = d.d1.map((s) => s.trim()).filter(Boolean).map(low);
+        return {
+          nombre: A.nombre,
+          pg: A.pg,
+          og: A.og,
+          hg: A.hg,
+          pe: dims.map(A.pe),
+          oe: dims.map(A.oe),
+          he: dims.map(A.he),
+        };
+      }
+
+      function flatTitulos(grupos) {
+        const out = [];
+        grupos.forEach((g) => g.items.forEach((it) => out.push(it.txt)));
+        return out;
+      }
+
+      function validateForm(d) {
+        const faltantes = [
+          ['org', 'la organización'],
+          ['pob', 'la población'],
+          ['lugar', 'el lugar'],
+          ['anio', 'el año'],
+          ['v1', 'la Variable 1'],
+          ['v2', 'la Variable 2'],
+        ];
+        for (const [k, label] of faltantes) {
+          if (!String(d[k]).trim()) return `Completa ${label} para formular.`;
+        }
+        if (!/^\d{4}(\s*[-–/]\s*(\d{2,4}|I{1,2}))?$/i.test(d.anio.trim())) {
+          return 'El año debe tener 4 dígitos (ej. 2026) o un rango/semestre válido (ej. 2025-2026 o 2026-I).';
+        }
+        return null;
+      }
+
+      function completionPercent(d) {
+        const fields = [d.org, d.pob, d.lugar, d.anio, d.v1, d.v2];
+        const filled = fields.filter((f) => f.trim()).length;
+        const dimsBonus =
+          d.d1.filter((x) => x.trim()).length > 0 && d.d2.filter((x) => x.trim()).length > 0
+            ? 1
+            : d.d1.filter((x) => x.trim()).length > 0 || d.d2.filter((x) => x.trim()).length > 0
+            ? 0.5
+            : 0;
+        return Math.round(((filled + dimsBonus) / 7) * 100);
+      }
+
+      function suggestProjectName(d) {
+        const v1 = d.v1.trim() || 'Variable 1';
+        const v2 = d.v2.trim() || 'Variable 2';
+        const org = d.org.trim();
+        const base = `${v1} y ${v2}`;
+        return org ? `${base} — ${org}`.slice(0, 80) : base.slice(0, 80);
+      }
+
+      function buildTXT(d, poh, titulos) {
+        const L = '='.repeat(70);
+        const l = '-'.repeat(70);
+        const t = [];
+        t.push(L, 'PLATAFORMA DE FORMULACIÓN METODOLÓGICA', 'Hecho por Jayson Gimer Caqui Chavez', L, '');
+        t.push('DELIMITACIÓN CONTEXTUAL', l, 'Organización: ' + d.org, 'Población: ' + d.pob, 'Lugar: ' + d.lugar, 'Año: ' + d.anio, '');
+        t.push('VARIABLES', l, 'Variable 1: ' + d.v1, 'Dimensiones V1: ' + (d.d1.join('; ') || '—'), 'Variable 2: ' + d.v2, 'Dimensiones V2: ' + (d.d2.join('; ') || '—'), '');
+        t.push('1. TÍTULOS PROPUESTOS', l);
+        t.push('Alcance correlacional:', '  1. ' + (titulos[0] ?? ''), '  2. ' + (titulos[1] ?? ''), '  3. ' + (titulos[2] ?? ''), '', 'Alcance explicativo:', '  1. ' + (titulos[3] ?? ''), '  2. ' + (titulos[4] ?? ''), '  3. ' + (titulos[5] ?? ''), '');
+        t.push('2. POH PROPUESTOS (' + poh.nombre + ')', l);
+        t.push('Problema general: ' + poh.pg, 'Objetivo general: ' + poh.og, 'Hipótesis general: ' + poh.hg, '');
+        t.push('Problemas específicos:');
+        poh.pe.forEach((x, i) => t.push('  ' + (i + 1) + '. ' + x));
+        t.push('', 'Objetivos específicos:');
+        poh.oe.forEach((x, i) => t.push('  ' + (i + 1) + '. ' + x));
+        t.push('', 'Hipótesis específicas:');
+        poh.he.forEach((x, i) => t.push('  ' + (i + 1) + '. ' + x));
+        t.push('', '3. OPERACIONALIZACIÓN DE VARIABLES', l);
+        [['V1', d.v1, d.d1], ['V2', d.v2, d.d2]].forEach(([tag, nom, dims]) => {
+          t.push(tag + ': ' + nom);
+          if (!dims.length) t.push('  (sin dimensiones)');
+          let n = 1;
+          dims.forEach((x) => {
+            t.push('  - ' + x + ' → Ítems ' + n + ' y ' + (n + 1) + ' (Evaluación de ' + low(x) + ')');
+            n += 2;
+          });
+        });
+        t.push('', '4. MATRIZ DE CONSISTENCIA', l, 'GENERAL', '  Problema:   ' + poh.pg, '  Objetivo:   ' + poh.og, '  Hipótesis:  ' + poh.hg, '', 'ESPECÍFICOS');
+        if (!poh.pe.length) t.push('  (sin dimensiones en la Variable 1)');
+        poh.pe.forEach((x, i) => {
+          t.push('  ' + (i + 1) + '. Problema:  ' + x, '     Objetivo:  ' + poh.oe[i], '     Hipótesis: ' + poh.he[i], '');
+        });
+        t.push('', L, 'Documento generado por: Jayson Gimer Caqui Chavez', L);
+        return t.join('\r\n');
+      }
+
+      function downloadText(filename, text) {
+        const blob = new Blob(['\ufeff' + text], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      /* ---------- Exportación a Word (.doc) en formato APA 7 ---------- */
+      function buildDOC(d, poh, titulos, soloMatriz) {
+        const h = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const dims = (a) => (a || []).map((x) => String(x).trim()).filter(Boolean);
+        const d1 = dims(d.d1);
+        const d2 = dims(d.d2);
+        const idx = { sampieri: 1, vara: 3, villanueva: 5 }[d.autor];
+        const titulo = String(titulos[idx] || titulos[0] || '').replace(/\.\s*$/, '');
+        const fecha = new Date().toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' });
+        const blank = '<p class="c">&nbsp;</p>';
+        const p = (t) => `<p class="b">${h(t)}</p>`;
+        const h1 = (t) => `<p class="h1">${h(t)}</p>`;
+        const h2 = (t) => `<p class="h2">${h(t)}</p>`;
+        const lista = (arr) => arr.map((t, i) => `<p class="li">${i + 1}. ${h(t)}</p>`).join('');
+        const nota = '<p class="nt"><i>Nota.</i> Elaboración propia con la Plataforma de Formulación Metodológica, hecha por Jayson Gimer Caqui Chavez.</p>';
+
+        const bloque = (tag, nombre, arr, sep) => {
+          if (!arr.length) return `<tr><td class="${sep}" style="${sep ? 'border-top:1pt solid #000' : ''}">${tag}: ${h(nombre)}</td><td class="${sep}" style="${sep ? 'border-top:1pt solid #000' : ''}">—</td><td class="${sep}" style="${sep ? 'border-top:1pt solid #000' : ''}">—</td></tr>`;
+          let n = 1;
+          return arr.map((x, i) => {
+            const a = n;
+            n += 2;
+            const c = i === 0 ? sep : '';
+            const cab = i === 0 ? `<td rowspan="${arr.length}" class="${sep}" style="${sep ? 'border-top:1pt solid #000' : ''}">${tag}: ${h(nombre)}</td>` : '';
+            return `<tr>${cab}<td class="${c}" style="${c ? 'border-top:1pt solid #000' : ''}">${h(x)}</td><td class="${c}" style="${c ? 'border-top:1pt solid #000' : ''}">Ítems ${a} y ${a + 1} (Evaluación de ${h(low(x))})</td></tr>`;
+          }).join('');
+        };
+        const tabla1 =
+          '<p class="tn">Tabla 1</p><p class="tt">Operacionalización de las Variables de Estudio</p>' +
+          '<table class="t" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse"><tr><th width="28%" style="border-top:1.5pt solid #000;border-bottom:1pt solid #000;text-align:center">Variable</th><th width="32%" style="border-top:1.5pt solid #000;border-bottom:1pt solid #000;text-align:center">Dimensiones</th><th width="40%" style="border-top:1.5pt solid #000;border-bottom:1pt solid #000;text-align:center">Ítems propuestos</th></tr>' +
+          bloque('Variable 1', d.v1, d1, '') + bloque('Variable 2', d.v2, d2, 'bt') + '<tr><td colspan="3" style="border-top:1.5pt solid #000;font-size:2pt;line-height:2pt;padding:0">&nbsp;</td></tr></table>' + nota;
+
+        const fila = (a, b, c) => `<tr><td>${h(a)}</td><td>${h(b)}</td><td>${h(c)}</td></tr>`;
+        const esp = poh.pe.length
+          ? '<tr><td colspan="3" class="gl bt" style="border-top:1pt solid #000"><i>Específicos</i></td></tr>' + poh.pe.map((x, i) => fila(x, poh.oe[i], poh.he[i])).join('')
+          : '';
+        const tabla2 =
+          '<p class="tn">Tabla 2</p><p class="tt">Matriz de Consistencia Metodológica</p>' +
+          '<table class="t" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse"><tr><th width="34%" style="border-top:1.5pt solid #000;border-bottom:1pt solid #000;text-align:center">Problemas</th><th width="33%" style="border-top:1.5pt solid #000;border-bottom:1pt solid #000;text-align:center">Objetivos</th><th width="33%" style="border-top:1.5pt solid #000;border-bottom:1pt solid #000;text-align:center">Hipótesis</th></tr>' +
+          '<tr><td colspan="3" class="gl"><i>General</i></td></tr>' + fila(poh.pg, poh.og, poh.hg) + esp + '<tr><td colspan="3" style="border-top:1.5pt solid #000;font-size:2pt;line-height:2pt;padding:0">&nbsp;</td></tr></table>' + nota;
+
+        const css =
+          '@page S1{size:21.59cm 27.94cm;margin:2.54cm;mso-header-margin:1.25cm;mso-header:h1}' +
+          'div.S1{page:S1}' +
+          '@page S2{size:27.94cm 21.59cm;mso-page-orientation:landscape;margin:2.54cm;mso-header-margin:1.25cm;mso-header:h1}' +
+          'div.S2{page:S2}' +
+          "body{font-family:'Times New Roman',serif;font-size:12pt}" +
+          'p{margin:0;line-height:200%;text-align:left}' +
+          'p.c{text-align:center}p.b{text-indent:1.27cm}' +
+          'p.h1{text-align:center;font-weight:bold;page-break-after:avoid}' +
+          'p.h2{font-weight:bold;page-break-after:avoid}' +
+          'p.li{margin-left:1.27cm;text-indent:-0.63cm}' +
+          'p.tn{font-weight:bold;page-break-after:avoid}p.tt{font-style:italic;page-break-after:avoid}' +
+          'p.nt{font-size:11pt;line-height:150%;margin-top:4pt}' +
+          'table.t{border-collapse:collapse;width:100%;border-top:1.5pt solid #000;border-bottom:1.5pt solid #000}' +
+          'th{font-size:11pt;font-weight:bold;text-align:center;padding:4pt 6pt;border-bottom:1pt solid #000}' +
+          'td{font-size:11pt;line-height:120%;padding:4pt 6pt;vertical-align:top;text-align:left}' +
+          'td.bt{border-top:1pt solid #000}td.gl{padding-top:6pt}';
+
+        const portada =
+          blank + blank + blank +
+          `<p class="c"><b>${h(titulo)}</b></p>` + blank +
+          '<p class="c">[Nombre del estudiante]</p>' +
+          '<p class="c">[Facultad y Universidad]</p>' +
+          '<p class="c">[Código y nombre del curso]</p>' +
+          '<p class="c">[Nombre del docente]</p>' +
+          `<p class="c">${h(fecha)}</p>`;
+
+        const cuerpo =
+          `<p class="h1" style="page-break-before:always">${h(titulo)}</p>` +
+          h1('Delimitación Contextual') +
+          p(`El estudio se delimita ${contexto(d)}. Las variables de estudio son ${low(d.v1)} (Variable 1)` +
+            (d1.length ? `, con las dimensiones ${d1.map(low).join(', ')}` : '') +
+            ` y ${low(d.v2)} (Variable 2)` + (d2.length ? `, con las dimensiones ${d2.map(low).join(', ')}` : '') + '.') +
+          p(`Para la formulación se adoptó el siguiente criterio metodológico: ${poh.nombre}.`) +
+          h1('Títulos Propuestos') +
+          h2('Alcance Correlacional') + lista(titulos.slice(0, 3)) +
+          h2('Alcance Explicativo') + lista(titulos.slice(3, 6)) +
+          h1('Problemas, Objetivos e Hipótesis') +
+          h2('Problema General') + p(poh.pg) +
+          (poh.pe.length ? h2('Problemas Específicos') + lista(poh.pe) : '') +
+          h2('Objetivo General') + p(poh.og) +
+          (poh.oe.length ? h2('Objetivos Específicos') + lista(poh.oe) : '') +
+          h2('Hipótesis General') + p(poh.hg) +
+          (poh.he.length ? h2('Hipótesis Específicas') + lista(poh.he) : '') +
+          h1('Operacionalización de Variables') +
+          p('La Tabla 1 presenta las dimensiones de cada variable y los ítems propuestos para evaluarlas.') +
+          tabla1;
+
+        const matriz =
+          h1('Matriz de Consistencia') +
+          p('La Tabla 2 resume la coherencia entre los problemas, los objetivos y las hipótesis formulados.') +
+          tabla2;
+
+        return (
+          '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+          '<head><meta charset="utf-8"><title>' + h(titulo) + '</title>' +
+          '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
+          '<style>' + css + '</style></head><body>' +
+          (soloMatriz ? '' : '<div class="S1">' + portada + cuerpo + '</div>') +
+          (soloMatriz ? '' : '<br clear="all" style="page-break-before:always;mso-break-type:section-break">') +
+          '<div class="S2">' + (soloMatriz ? h1(titulo) : '') + matriz + '</div>' +
+          '<div style="mso-element:header" id="h1"><p style="text-align:right;margin:0;line-height:100%"><span style="mso-field-code:PAGE"><span style="mso-no-proof:yes">1</span></span></p></div>' +
+          '</body></html>'
+        );
+      }
+
+      function downloadDoc(filename, html) {
+        const blob = new Blob(['\ufeff' + html], { type: 'application/msword;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+
+      const PROJECTS_KEY = 'pfm_projects_v1';
+      const DRAFT_KEY = 'pfm_draft_v1';
+      const uid = () =>
+        typeof crypto !== 'undefined' && 'randomUUID' in crypto
+          ? crypto.randomUUID()
+          : 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+
+      function safeParse(raw, fallback) {
+        if (!raw) return fallback;
+        try { return JSON.parse(raw); } catch { return fallback; }
+      }
+
+      function loadProjects() {
+        if (typeof localStorage === 'undefined') return [];
+        const list = safeParse(localStorage.getItem(PROJECTS_KEY), []);
+        return Array.isArray(list) ? list.sort((a, b) => b.updatedAt - a.updatedAt) : [];
+      }
+
+      function persistProjects(list) {
+        try { localStorage.setItem(PROJECTS_KEY, JSON.stringify(list)); } catch {}
+      }
+
+      function createProject(name, data, titulosManuales) {
+        const now = Date.now();
+        const project = {
+          id: uid(),
+          name: name.trim() || 'Proyecto sin nombre',
+          createdAt: now,
+          updatedAt: now,
+          data: JSON.parse(JSON.stringify(data)),
+          titulosManuales: titulosManuales ? [...titulosManuales] : null,
+        };
+        const list = loadProjects();
+        list.unshift(project);
+        persistProjects(list);
+        return project;
+      }
+
+      function updateProject(id, patch) {
+        const list = loadProjects();
+        const idx = list.findIndex((p) => p.id === id);
+        if (idx === -1) return null;
+        const updated = {
+          ...list[idx],
+          ...patch,
+          data: patch.data ? JSON.parse(JSON.stringify(patch.data)) : list[idx].data,
+          titulosManuales: patch.titulosManuales !== undefined ? (patch.titulosManuales ? [...patch.titulosManuales] : null) : list[idx].titulosManuales,
+          updatedAt: Date.now(),
+        };
+        list[idx] = updated;
+        persistProjects(list.sort((a, b) => b.updatedAt - a.updatedAt));
+        return updated;
+      }
+
+      function deleteProject(id) {
+        const list = loadProjects().filter((p) => p.id !== id);
+        persistProjects(list);
+        return list;
+      }
+
+      function duplicateProject(id) {
+        const list = loadProjects();
+        const found = list.find((p) => p.id === id);
+        if (!found) return null;
+        const now = Date.now();
+        const copy = { ...JSON.parse(JSON.stringify(found)), id: uid(), name: `${found.name} (copia)`, createdAt: now, updatedAt: now };
+        list.unshift(copy);
+        persistProjects(list);
+        return copy;
+      }
+
+      function getProject(id) {
+        return loadProjects().find((p) => p.id === id) ?? null;
+      }
+
+      function saveDraft(draft) {
+        try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch {}
+      }
+
+      function loadDraft() {
+        if (typeof localStorage === 'undefined') return null;
+        const raw = localStorage.getItem(DRAFT_KEY);
+        if (!raw) return null;
+        try {
+          const d = JSON.parse(raw);
+          return d && typeof d === 'object' && d.data ? d : null;
+        } catch { return null; }
+      }
+
+      function clearDraft() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch {}
+      }
+
+      function formatDate(ts) {
+        const d = new Date(ts);
+        const sameDay = new Date().toDateString() === d.toDateString();
+        const time = d.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' });
+        if (sameDay) return `Hoy ${time}`;
+        const yesterday = new Date(Date.now() - 86400000).toDateString() === d.toDateString();
+        if (yesterday) return `Ayer ${time}`;
+        return d.toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + time;
+      }
+
+      function storageUsage() {
+        try {
+          let total = 0;
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (!k) continue;
+            total += k.length + (localStorage.getItem(k) ?? '').length;
+          }
+          const kb = total / 1024;
+          return kb < 1024 ? `${kb.toFixed(1)} KB` : `${(kb / 1024).toFixed(2)} MB`;
+        } catch { return '—'; }
+      }
+
+      function useToast() {
+        const [toast, setToast] = useState(null);
+        const timer = useRef(undefined);
+        const show = useCallback((msg, err = false) => {
+          window.clearTimeout(timer.current);
+          setToast({ id: Date.now(), msg, err });
+          timer.current = window.setTimeout(() => setToast(null), 2800);
+        }, []);
+        return { toast, show };
+      }
+
+      const cleanForm = (f) => ({
+        ...f,
+        org: f.org.trim(),
+        pob: f.pob.trim(),
+        lugar: f.lugar.trim(),
+        anio: f.anio.trim(),
+        v1: f.v1.trim(),
+        v2: f.v2.trim(),
+        d1: f.d1.map((x) => x.trim()).filter(Boolean),
+        d2: f.d2.map((x) => x.trim()).filter(Boolean),
+      });
+
+      const isFormEmpty = (f) =>
+        !f.org.trim() && !f.pob.trim() && !f.lugar.trim() && !f.anio.trim() &&
+        !f.v1.trim() && !f.v2.trim() && f.d1.every((x) => !x.trim()) && f.d2.every((x) => !x.trim());
+
+      function PohBlock({ title, headerClass, borderClass, general, list }) {
+        return (
+          <div className={`overflow-hidden rounded-xl border-2 ${borderClass}`}>
+            <div className={`${headerClass} px-4 py-2 text-sm font-bold uppercase tracking-wide text-white text-center`}>{title}</div>
+            <div className="space-y-2 p-4 text-sm text-center">
+              <p className="font-semibold text-black">{general}</p>
+              {list.length ? (
+                <ol className="list-decimal space-y-1 inline-block text-left pl-5 text-neutral-700">
+                  {list.map((x, i) => <li key={i}>{x}</li>)}
+                </ol>
+              ) : (
+                <p className="text-xs text-neutral-400">Agrega dimensiones a la Variable 1 para generar los específicos.</p>
+              )}
             </div>
           </div>
-          <div>
-            <label class="lbl" for="pob">Población</label>
-            <div class="grid grid-cols-3 gap-2">
-              <select id="artPob" class="inp" aria-label="Artículo de la población">
-                <option value="los">los</option>
-                <option value="las">las</option>
-              </select>
-              <input id="pob" class="inp col-span-2" placeholder="Ej. trabajadores administrativos">
-            </div>
+        );
+      }
+
+      function OvRows({ tag, nombre, dims, bg, fg }) {
+        if (!dims.length) {
+          return (
+            <tr>
+              <td rowSpan={1} className="w-1/4 font-bold text-center" style={{ background: bg, color: fg }}>{tag}: {nombre}</td>
+              <td className="text-center">—</td>
+              <td className="text-center">—</td>
+            </tr>
+          );
+        }
+        let n = 1;
+        return (
+          <Fragment>
+            {dims.map((x, i) => {
+              const a = n;
+              const b = n + 1;
+              n += 2;
+              return (
+                <tr key={i}>
+                  {i === 0 && <td rowSpan={dims.length} className="w-1/4 font-bold text-center" style={{ background: bg, color: fg }}>{tag}: {nombre}</td>}
+                  <td>{x}</td>
+                  <td>Ítems {a} y {b} (Evaluación de {low(x)})</td>
+                </tr>
+              );
+            })}
+          </Fragment>
+        );
+      }
+
+      function OrderedList({ items }) {
+        if (!items.length) return <span>—</span>;
+        return <ol className="list-decimal space-y-2 pl-5 text-left">{items.map((x, i) => <li key={i}>{x}</li>)}</ol>;
+      }
+
+      function IconBtn({ children, title, onClick }) {
+        return (
+          <button
+            onClick={onClick}
+            title={title}
+            className="btn-press rounded-lg border border-neutral-200 bg-white p-1.5 text-neutral-600 transition hover:border-neutral-400 hover:bg-neutral-50 hover:text-black"
+          >
+            {children}
+          </button>
+        );
+      }
+
+      function App() {
+        const [form, setForm] = useState(() => emptyForm());
+        const [res, setRes] = useState(null);
+        const [key, setKey] = useState(null);
+        const [titulosManuales, setTitulosManuales] = useState(null);
+        const [vista, setVista] = useState('todos');
+        const { toast, show } = useToast();
+
+        const [projects, setProjects] = useState([]);
+        const [drawerOpen, setDrawerOpen] = useState(false);
+        const [saveOpen, setSaveOpen] = useState(false);
+        const [projectName, setProjectName] = useState('');
+        const [activeProjectId, setActiveProjectId] = useState(null);
+        const [search, setSearch] = useState('');
+        const [confirmDelete, setConfirmDelete] = useState(null);
+        const [renameId, setRenameId] = useState(null);
+        const [renameValue, setRenameValue] = useState('');
+        const [draftState, setDraftState] = useState({ label: 'Sin cambios', dirty: false });
+        const [usage, setUsage] = useState('—');
+
+        const updTimer = useRef(undefined);
+        const draftTimer = useRef(undefined);
+        const fileInputRef = useRef(null);
+        const resultsRef = useRef(null);
+        const saveInputRef = useRef(null);
+
+        useEffect(() => {
+          setProjects(loadProjects());
+          setUsage(storageUsage());
+          const draft = loadDraft();
+          if (draft && !isFormEmpty(draft.data)) {
+            setForm(draft.data);
+            setTitulosManuales(draft.titulosManuales);
+            setActiveProjectId(draft.activeProjectId);
+            if (draft.formulated) {
+              const cleaned = cleanForm(draft.data);
+              if (!validateForm(cleaned)) {
+                const poh = generarPOH(cleaned);
+                setRes({ d: cleaned, poh });
+                setKey(JSON.stringify(cleaned));
+                if (!draft.titulosManuales) {
+                  setTitulosManuales(flatTitulos(generarTitulos(cleaned)));
+                }
+              }
+            }
+            setDraftState({ label: 'Borrador restaurado · ' + formatDate(draft.updatedAt), dirty: false });
+            window.setTimeout(() => show('Borrador anterior restaurado automáticamente'), 600);
+          }
+        }, []);
+
+        const growAll = useCallback(() => {
+          requestAnimationFrame(() => {
+            document.querySelectorAll('#titulos textarea').forEach((el) => {
+              el.style.height = 'auto';
+              el.style.height = el.scrollHeight + 2 + 'px';
+            });
+          });
+        }, []);
+
+        useEffect(() => { growAll(); }, [titulosManuales, vista, res, growAll]);
+        useEffect(() => {
+          const onResize = () => growAll();
+          window.addEventListener('resize', onResize);
+          return () => window.removeEventListener('resize', onResize);
+        }, [growAll]);
+
+        useEffect(() => {
+          const before = () => growAll();
+          const after = () => { document.body.classList.remove('pm'); growAll(); };
+          window.addEventListener('beforeprint', before);
+          window.addEventListener('afterprint', after);
+          return () => {
+            window.removeEventListener('beforeprint', before);
+            window.removeEventListener('afterprint', after);
+          };
+        }, [growAll]);
+
+        const scheduleDraftSave = useCallback((f, t, activeId, formulated) => {
+          setDraftState({ label: 'Guardando borrador…', dirty: true });
+          window.clearTimeout(draftTimer.current);
+          draftTimer.current = window.setTimeout(() => {
+            saveDraft({ data: f, titulosManuales: t, updatedAt: Date.now(), activeProjectId: activeId, formulated });
+            setDraftState({ label: 'Borrador guardado · ' + new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }), dirty: false });
+          }, 700);
+        }, []);
+
+        const formularCon = useCallback((raw, manuales, forzarTitulos, auto) => {
+          const d = cleanForm(raw);
+          const err = validateForm(d);
+          if (err) {
+            if (!auto) show(err, true);
+            return false;
+          }
+          const newKey = JSON.stringify(d);
+          if (auto && newKey === key && !forzarTitulos) return true;
+          const generados = flatTitulos(generarTitulos(d));
+          const nextManuales = forzarTitulos ? generados : (manuales && manuales.length === 6 ? manuales : generados);
+          const poh = generarPOH(d);
+          setRes({ d, poh });
+          setKey(newKey);
+          setTitulosManuales(nextManuales);
+          return true;
+        }, [key, show]);
+
+        const programarActualizacion = useCallback((f, t, activeId, formulated) => {
+          scheduleDraftSave(f, t, activeId, formulated);
+          if (!formulated) return;
+          window.clearTimeout(updTimer.current);
+          updTimer.current = window.setTimeout(() => {
+            formularCon(f, t, false, true);
+          }, 350);
+        }, [formularCon, scheduleDraftSave]);
+
+        const updateForm = useCallback((patch) => {
+          setForm((prev) => {
+            const next = { ...prev, ...patch };
+            programarActualizacion(next, titulosManuales, activeProjectId, !!res);
+            return next;
+          });
+        }, [programarActualizacion, titulosManuales, activeProjectId, res]);
+
+        const setDim = (k, i, v) => {
+          setForm((prev) => {
+            const arrKey = k === 1 ? 'd1' : 'd2';
+            const nextArr = [...prev[arrKey]];
+            nextArr[i] = v;
+            const next = { ...prev, [arrKey]: nextArr };
+            programarActualizacion(next, titulosManuales, activeProjectId, !!res);
+            return next;
+          });
+        };
+
+        const addDim = (k) => {
+          setForm((prev) => {
+            const arrKey = k === 1 ? 'd1' : 'd2';
+            const next = { ...prev, [arrKey]: [...prev[arrKey], ''] };
+            programarActualizacion(next, titulosManuales, activeProjectId, !!res);
+            return next;
+          });
+          window.setTimeout(() => {
+            const box = document.getElementById(k === 1 ? 'dims1' : 'dims2');
+            const inputs = box?.querySelectorAll('input');
+            inputs?.[inputs.length - 1]?.focus();
+          }, 30);
+        };
+
+        const delDim = (k, i) => {
+          setForm((prev) => {
+            const arrKey = k === 1 ? 'd1' : 'd2';
+            const nextArr = [...prev[arrKey]];
+            nextArr.splice(i, 1);
+            const next = { ...prev, [arrKey]: nextArr };
+            programarActualizacion(next, titulosManuales, activeProjectId, !!res);
+            return next;
+          });
+        };
+
+        const handleFormular = () => {
+          const ok = formularCon(form, titulosManuales, true, false);
+          if (ok) {
+            scheduleDraftSave(form, flatTitulos(generarTitulos(cleanForm(form))), activeProjectId, true);
+            show('Estructura metodológica formulada');
+            window.setTimeout(() => {
+              document.getElementById('results')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 120);
+          }
+        };
+
+        const cargarEjemplo = () => {
+          const ex = exampleForm();
+          setForm(ex);
+          const generados = flatTitulos(generarTitulos(cleanForm(ex)));
+          setTitulosManuales(generados);
+          setActiveProjectId(null);
+          const d = cleanForm(ex);
+          setRes({ d, poh: generarPOH(d) });
+          setKey(JSON.stringify(d));
+          scheduleDraftSave(ex, generados, null, true);
+          show('Ejemplo cargado');
+          window.setTimeout(() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' }), 150);
+        };
+
+        const limpiarFormulario = () => {
+          window.clearTimeout(updTimer.current);
+          const e = emptyForm();
+          setForm(e);
+          setRes(null);
+          setKey(null);
+          setTitulosManuales(null);
+          setVista('todos');
+          setActiveProjectId(null);
+          clearDraft();
+          setDraftState({ label: 'Sin cambios', dirty: false });
+          show('Formulario restablecido');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        const copiarTexto = async (text) => {
+          const ok = () => show('Título copiado al portapapeles');
+          try {
+            await navigator.clipboard.writeText(text);
+            ok();
+          } catch {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              const done = document.execCommand('copy');
+              ta.remove();
+              if (done) ok();
+              else show('No se pudo copiar. Selecciona el texto y usa Ctrl+C.', true);
+            } catch {
+              show('No se pudo copiar. Selecciona el texto y usa Ctrl+C.', true);
+            }
+          }
+        };
+
+        const restaurarTitulos = () => {
+          if (!res) return;
+          const generados = flatTitulos(generarTitulos(res.d));
+          setTitulosManuales(generados);
+          scheduleDraftSave(form, generados, activeProjectId, true);
+          growAll();
+          show('Títulos regenerados según los parámetros actuales');
+        };
+
+        const onEditarTitulo = (i, value, el) => {
+          el.style.height = 'auto';
+          el.style.height = el.scrollHeight + 2 + 'px';
+          setTitulosManuales((prev) => {
+            const base = prev && prev.length === 6 ? [...prev] : flatTitulos(generarTitulos(res?.d ?? cleanForm(form)));
+            base[i] = value;
+            scheduleDraftSave(form, base, activeProjectId, !!res);
+            return base;
+          });
+        };
+
+        const imprimirMatriz = () => {
+          document.body.classList.add('pm');
+          window.print();
+        };
+
+        const exportarDOC = () => {
+          if (!res) { show('Primero formula la estructura.', true); return; }
+          const cleaned = cleanForm(form);
+          let d = res.d;
+          let poh = res.poh;
+          if (JSON.stringify(cleaned) !== key) {
+            const err = validateForm(cleaned);
+            if (err) { show(err, true); return; }
+            poh = generarPOH(cleaned);
+            d = cleaned;
+            setRes({ d, poh });
+            setKey(JSON.stringify(cleaned));
+          }
+          const titulos = titulosManuales && titulosManuales.length === 6 ? titulosManuales : flatTitulos(generarTitulos(d));
+          downloadDoc('formulacion-metodologica-apa.doc', buildDOC(d, poh, titulos));
+          show('Documento Word (.doc) exportado en formato APA 7');
+        };
+
+        const exportarMatrizDOC = () => {
+          if (!res) { show('Primero formula la estructura.', true); return; }
+          const cleaned = cleanForm(form);
+          let d = res.d;
+          let poh = res.poh;
+          if (JSON.stringify(cleaned) !== key) {
+            const err = validateForm(cleaned);
+            if (err) { show(err, true); return; }
+            poh = generarPOH(cleaned);
+            d = cleaned;
+            setRes({ d, poh });
+            setKey(JSON.stringify(cleaned));
+          }
+          const titulos = titulosManuales && titulosManuales.length === 6 ? titulosManuales : flatTitulos(generarTitulos(d));
+          downloadDoc('matriz-consistencia-apa.doc', buildDOC(d, poh, titulos, true));
+          show('Matriz de consistencia exportada en Word (.doc)');
+        };
+
+        const activeProject = useMemo(
+          () => (activeProjectId ? projects.find((p) => p.id === activeProjectId) ?? getProject(activeProjectId) ?? null : null),
+          [activeProjectId, projects]
+        );
+
+        const hasUnsavedChanges = useMemo(() => {
+          if (!activeProject) return false;
+          return JSON.stringify({ d: cleanForm(activeProject.data), t: activeProject.titulosManuales }) !==
+                 JSON.stringify({ d: cleanForm(form), t: titulosManuales });
+        }, [activeProject, form, titulosManuales]);
+
+        const openSaveModal = () => {
+          if (isFormEmpty(form)) { show('Llena al menos un campo antes de guardar.', true); return; }
+          setProjectName(activeProject ? activeProject.name : suggestProjectName(cleanForm(form)) || 'Mi proyecto metodológico');
+          setSaveOpen(true);
+          window.setTimeout(() => saveInputRef.current?.select(), 80);
+        };
+
+        const refreshProjects = () => {
+          setProjects(loadProjects());
+          setUsage(storageUsage());
+        };
+
+        const handleSaveNew = () => {
+          const name = projectName.trim() || suggestProjectName(cleanForm(form)) || 'Proyecto sin nombre';
+          try {
+            const p = createProject(name, cleanForm(form), titulosManuales);
+            setActiveProjectId(p.id);
+            refreshProjects();
+            scheduleDraftSave(form, titulosManuales, p.id, !!res);
+            setSaveOpen(false);
+            show(`Proyecto "${name}" guardado`);
+          } catch {
+            show('No se pudo guardar. Almacenamiento lleno.', true);
+          }
+        };
+
+        const handleUpdateActive = () => {
+          if (!activeProjectId) { handleSaveNew(); return; }
+          const updated = updateProject(activeProjectId, {
+            name: projectName.trim() || activeProject?.name || 'Proyecto sin nombre',
+            data: cleanForm(form),
+            titulosManuales,
+          });
+          if (updated) {
+            refreshProjects();
+            scheduleDraftSave(form, titulosManuales, activeProjectId, !!res);
+            setSaveOpen(false);
+            show('Cambios guardados en el proyecto');
+          } else {
+            show('No se encontró el proyecto. Se guardará como nuevo.', true);
+            handleSaveNew();
+          }
+        };
+
+        const quickSave = () => {
+          if (isFormEmpty(form)) { show('Llena al menos un campo antes de guardar.', true); return; }
+          if (activeProjectId && activeProject) {
+            const updated = updateProject(activeProjectId, { data: cleanForm(form), titulosManuales });
+            if (updated) {
+              refreshProjects();
+              scheduleDraftSave(form, titulosManuales, activeProjectId, !!res);
+              show(`Cambios guardados en "${activeProject.name}"`);
+              return;
+            }
+          }
+          openSaveModal();
+        };
+
+        const handleLoadProject = (p) => {
+          const data = { ...emptyForm(), ...p.data, d1: [...(p.data.d1 ?? [])], d2: [...(p.data.d2 ?? [])] };
+          setForm(data);
+          setActiveProjectId(p.id);
+          const cleaned = cleanForm(data);
+          if (!validateForm(cleaned)) {
+            const poh = generarPOH(cleaned);
+            setRes({ d: cleaned, poh });
+            setKey(JSON.stringify(cleaned));
+            const manuales = p.titulosManuales && p.titulosManuales.length === 6 ? [...p.titulosManuales] : flatTitulos(generarTitulos(cleaned));
+            setTitulosManuales(manuales);
+            scheduleDraftSave(data, manuales, p.id, true);
+          } else {
+            setRes(null);
+            setKey(null);
+            setTitulosManuales(p.titulosManuales ? [...p.titulosManuales] : null);
+            scheduleDraftSave(data, p.titulosManuales, p.id, false);
+          }
+          setVista('todos');
+          setDrawerOpen(false);
+          setDraftState({ label: `Proyecto "${p.name}" cargado`, dirty: false });
+          show(`Proyecto "${p.name}" cargado`);
+          window.setTimeout(() => {
+            if (!validateForm(cleanForm(data))) document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' });
+            else window.scrollTo({ top: 0, behavior: 'smooth' });
+          }, 150);
+        };
+
+        const handleDelete = (id) => {
+          const list = deleteProject(id);
+          setProjects(list);
+          setUsage(storageUsage());
+          if (activeProjectId === id) setActiveProjectId(null);
+          setConfirmDelete(null);
+          show('Proyecto eliminado');
+        };
+
+        const handleDuplicate = (id) => {
+          const copy = duplicateProject(id);
+          if (copy) { refreshProjects(); show(`Duplicado como "${copy.name}"`); }
+        };
+
+        const handleRename = (id) => {
+          const v = renameValue.trim();
+          if (!v) { show('Escribe un nombre válido.', true); return; }
+          updateProject(id, { name: v });
+          refreshProjects();
+          setRenameId(null);
+          show('Proyecto renombrado');
+        };
+
+        const handleDownloadJSON = (p) => {
+          const blob = new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = p.name.toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi, '-').slice(0, 60) + '.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+          show('Proyecto descargado en JSON');
+        };
+
+        const handleImportJSON = (file) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(String(reader.result));
+              const candidates = Array.isArray(parsed) ? parsed : [parsed];
+              let imported = 0;
+              candidates.forEach((c) => {
+                const data = c.data ?? c;
+                if (data && typeof data === 'object' && ('v1' in data || 'v2' in data || 'org' in data)) {
+                  const merged = { ...emptyForm(), ...data, d1: [...(data.d1 ?? [])], d2: [...(data.d2 ?? [])] };
+                  createProject(String(c.name ?? suggestProjectName(cleanForm(merged)) ?? 'Proyecto importado'), merged, Array.isArray(c.titulosManuales) ? c.titulosManuales : null);
+                  imported++;
+                }
+              });
+              refreshProjects();
+              if (imported > 0) show(`${imported} proyecto(s) importado(s)`);
+              else show('El archivo no contiene proyectos válidos.', true);
+            } catch {
+              show('No se pudo leer el archivo JSON.', true);
+            }
+            if (fileInputRef.current) fileInputRef.current.value = '';
+          };
+          reader.readAsText(file);
+        };
+
+        const filteredProjects = useMemo(() => {
+          const q = search.trim().toLowerCase();
+          if (!q) return projects;
+          return projects.filter(
+            (p) =>
+              p.name.toLowerCase().includes(q) ||
+              p.data.v1.toLowerCase().includes(q) ||
+              p.data.v2.toLowerCase().includes(q) ||
+              p.data.org.toLowerCase().includes(q)
+          );
+        }, [projects, search]);
+
+        const gruposDisplay = useMemo(() => {
+          if (!res) return [];
+          const generados = flatTitulos(generarTitulos(res.d));
+          const manuales = titulosManuales && titulosManuales.length === 6 ? titulosManuales : generados;
+          const grupos = generarTitulos(res.d);
+          let idx = 0;
+          return grupos.map((g) => ({
+            ...g,
+            items: g.items.map((it) => ({ ...it, display: manuales[idx] ?? it.txt, flatIndex: idx++ })),
+          }));
+        }, [res, titulosManuales]);
+
+        const percent = completionPercent(form);
+        const ctxPreview = useMemo(() => contexto(cleanForm(form)) || '—', [form]);
+        const visible = (id) => vista === 'todos' || vista === id;
+
+        return (
+          <div className="relative min-h-screen">
+            <header className="no-print sticky top-0 z-40 border-b-4 border-white bg-gradient-to-r from-black via-neutral-900 to-neutral-700 text-white shadow-xl">
+              <div className="mx-auto flex max-w-4xl flex-col items-center justify-center gap-3 px-4 py-4 text-center">
+                <div className="flex flex-col items-center justify-center text-center gap-2">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-xl text-black shadow-lg">
+                    <FlaskConical className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <h1 className="text-xl font-extrabold leading-tight tracking-tight sm:text-2xl">
+                      Plataforma de Formulación Metodológica
+                    </h1>
+                    <p className="mt-1 text-xs text-neutral-300 sm:text-sm">
+                      1. Títulos · 2. POH · 3. Operacionalización · 4. Matriz — Hecho por <b className="text-white">Jayson Gimer Caqui Chavez</b>
+                    </p>
+                    <div className="mt-1 flex items-center justify-center gap-1.5 text-[11px] text-neutral-400">
+                      <span className={`inline-block h-1.5 w-1.5 rounded-full ${draftState.dirty ? 'bg-amber-400 pulse-dot' : 'bg-emerald-400'}`} />
+                      <span>{draftState.label}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-center gap-2 mt-1">
+                  <button type="button" onClick={() => setDrawerOpen(true)} className="btn-press relative inline-flex items-center gap-1.5 rounded-lg border border-neutral-400 bg-neutral-800 px-3 py-2 text-xs font-bold text-white shadow transition hover:bg-neutral-700">
+                    <FolderOpen className="h-4 w-4" />
+                    <span>Mis proyectos</span>
+                    {projects.length > 0 && <span className="ml-0.5 rounded-full bg-white px-1.5 py-0.5 text-[10px] font-extrabold leading-none text-black">{projects.length}</span>}
+                  </button>
+                  <button type="button" onClick={quickSave} title="Guardar la información llenada en este navegador" className="btn-press inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-bold text-black shadow transition hover:bg-neutral-200">
+                    <Save className="h-4 w-4" /> Guardar
+                  </button>
+                  <button type="button" onClick={cargarEjemplo} className="btn-press inline-flex items-center gap-1.5 rounded-lg bg-neutral-600 px-3 py-2 text-xs font-bold text-white shadow transition hover:bg-neutral-500">
+                    <WandSparkles className="h-4 w-4" /> Cargar Ejemplo
+                  </button>
+                  <button type="button" onClick={exportarDOC} title="Descargar todo (Word)" className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-neutral-500 bg-neutral-800 px-3 py-2 text-xs font-bold text-white transition hover:bg-neutral-700">
+                    <FileDown className="h-4 w-4" /> Todo .DOC
+                  </button>
+                  <button type="button" onClick={limpiarFormulario} title="Limpiar formulario" className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-neutral-600 px-2.5 py-2 text-xs font-bold text-neutral-300 transition hover:bg-neutral-800 hover:text-white">
+                    <Eraser className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              {activeProject && (
+                <div className="border-t border-white/10 bg-black/40">
+                  <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-1.5 text-xs">
+                    <span className="flex min-w-0 items-center gap-2 text-neutral-300">
+                      <History className="h-3.5 w-3.5 shrink-0" />
+                      <span className="shrink-0">Editando:</span>
+                      <b className="truncate text-white">{activeProject.name}</b>
+                      {hasUnsavedChanges ? (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-400/15 px-2 py-0.5 font-bold text-amber-300">
+                          <span className="h-1.5 w-1.5 rounded-full bg-amber-400 pulse-dot" /> Sin guardar
+                        </span>
+                      ) : (
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-400/15 px-2 py-0.5 font-bold text-emerald-300">
+                          <CircleCheck className="h-3 w-3" /> Guardado
+                        </span>
+                      )}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button onClick={() => setActiveProjectId(null)} className="font-semibold text-neutral-400 underline-offset-2 hover:text-white hover:underline">Desvincular</button>
+                      {hasUnsavedChanges && (
+                        <button onClick={quickSave} className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-1 font-bold text-black hover:bg-neutral-200">
+                          <CloudUpload className="h-3.5 w-3.5" /> Guardar cambios
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </header>
+
+            <main className="relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-6 px-4 py-6">
+              <aside className="no-print w-full">
+                <div className="card space-y-5 p-5 text-center" style={{ borderTop: '6px solid #000' }}>
+                  <div className="rounded-xl border border-neutral-300 bg-neutral-50 p-3">
+                    <div className="mb-2 flex items-center justify-between text-xs font-bold">
+                      <span className="text-neutral-700">Progreso del formulario</span>
+                      <span className="rounded-full bg-black px-2 py-0.5 text-[11px] text-white">{percent}%</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-neutral-200">
+                      <div className="h-full rounded-full bg-gradient-to-r from-black to-neutral-500 transition-all duration-500" style={{ width: `${percent}%` }} />
+                    </div>
+                    <p className="mt-2 truncate text-[11px] text-neutral-500"><span className="font-bold">Contexto:</span> {ctxPreview}</p>
+                  </div>
+
+                  <section>
+                    <h2 className="mb-3 flex items-center justify-center gap-2 text-sm font-extrabold text-black text-center">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black text-xs text-white"><MapPin className="h-3.5 w-3.5" /></span>
+                      Delimitación contextual
+                    </h2>
+                    <div className="space-y-3 text-left">
+                      <div>
+                        <label className="lbl" htmlFor="org">Organización</label>
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                          <select id="artOrg" className="inp text-center" value={form.artOrg} onChange={(e) => updateForm({ artOrg: e.target.value })}>
+                            <option value="de la">de la</option>
+                            <option value="del">del</option>
+                            <option value="de los">de los</option>
+                            <option value="de las">de las</option>
+                            <option value="de">de (sin artículo)</option>
+                          </select>
+                          <input id="org" className="inp sm:col-span-2 text-center" placeholder="Ej. Municipalidad Provincial de Huaraz" value={form.org} onChange={(e) => updateForm({ org: e.target.value })} />
+                        </div>
+                      </div>
+                      <div>
+                        <label className="lbl" htmlFor="pob">Población</label>
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                          <select id="artPob" className="inp text-center" value={form.artPob} onChange={(e) => updateForm({ artPob: e.target.value })}>
+                            <option value="los">los</option>
+                            <option value="las">las</option>
+                          </select>
+                          <input id="pob" className="inp sm:col-span-2 text-center" placeholder="Ej. trabajadores administrativos" value={form.pob} onChange={(e) => updateForm({ pob: e.target.value })} />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div className="sm:col-span-2">
+                          <label className="lbl" htmlFor="lugar">Lugar</label>
+                          <input id="lugar" className="inp text-center" placeholder="Ej. Áncash" value={form.lugar} onChange={(e) => updateForm({ lugar: e.target.value })} />
+                        </div>
+                        <div>
+                          <label className="lbl" htmlFor="anio">Año</label>
+                          <input id="anio" className="inp text-center" placeholder="2026" maxLength={12} value={form.anio} onChange={(e) => updateForm({ anio: e.target.value })} />
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section>
+                    <h2 className="mb-3 flex items-center justify-center gap-2 text-sm font-extrabold text-black text-center">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-800 text-xs text-white"><Network className="h-3.5 w-3.5" /></span>
+                      Variables y dimensiones
+                    </h2>
+                    <div className="space-y-4 text-left">
+                      <div className="rounded-xl border-2 border-black bg-neutral-100 p-3 text-center">
+                        <label className="lbl" htmlFor="v1">Variable 1</label>
+                        <input id="v1" className="inp text-center" placeholder="Ej. Salario emocional" value={form.v1} onChange={(e) => updateForm({ v1: e.target.value })} />
+                        <div id="dims1" className="mt-3 space-y-2">
+                          {form.d1.map((d, i) => (
+                            <div key={i} className="flex items-center gap-2">
+                              <input className="inp text-center" value={d} placeholder={`Dimensión ${i + 1}`} onChange={(e) => setDim(1, i, e.target.value)} />
+                              <button type="button" title="Eliminar dimensión" onClick={() => delDim(1, i)} className="btn-press shrink-0 rounded-lg border border-red-300 bg-white px-2.5 py-2.5 text-red-800 transition hover:bg-red-50">
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
+                          ))}
+                          {form.d1.length === 0 && <p className="rounded-lg border border-dashed border-neutral-400 px-3 py-2.5 text-center text-xs text-neutral-500">Sin dimensiones. Agrega al menos una para los problemas específicos.</p>}
+                        </div>
+                        <button type="button" onClick={() => addDim(1)} className="btn-press mt-3 inline-flex items-center gap-1.5 rounded-lg bg-black px-4 py-2 text-xs font-bold text-white transition hover:bg-neutral-700">
+                          <Plus className="h-4 w-4" /> Agregar dimensión
+                        </button>
+                      </div>
+
+                      <div className="rounded-xl border-2 border-neutral-500 bg-neutral-200 p-3 text-center">
+                        <label className="lbl" htmlFor="v2">Variable 2</label>
+                        <input id="v2" className="inp text-center" placeholder="Ej. Satisfacción laboral" value={form.v2} onChange={(e) => updateForm({ v2: e.target.value })} />
+                        <div id="dims2" className="mt-3 space-y-2">
+                          {form.d2.map((d, i) => (
+                            <div key={i} className="flex items-center gap-2">
+                              <input className="inp text-center" value={d} placeholder={`Dimensión ${i + 1}`} onChange={(e) => setDim(2, i, e.target.value)} />
+                              <button type="button" title="Eliminar dimensión" onClick={() => delDim(2, i)} className="btn-press shrink-0 rounded-lg border border-red-300 bg-white px-2.5 py-2.5 text-red-800 transition hover:bg-red-50">
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
+                          ))}
+                          {form.d2.length === 0 && <p className="rounded-lg border border-dashed border-neutral-400 bg-white/60 px-3 py-2.5 text-center text-xs text-neutral-500">Sin dimensiones. Opcional, pero enriquece la operacionalización.</p>}
+                        </div>
+                        <button type="button" onClick={() => addDim(2)} className="btn-press mt-3 inline-flex items-center gap-1.5 rounded-lg bg-neutral-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-neutral-600">
+                          <Plus className="h-4 w-4" /> Agregar dimensión
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section>
+                    <h2 className="mb-3 flex items-center justify-center gap-2 text-sm font-extrabold text-black text-center">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-500 text-xs text-white"><BookOpen className="h-3.5 w-3.5" /></span>
+                      Autor metodológico
+                    </h2>
+                    <div className="space-y-2 text-left">
+                      {Object.keys(AUTORES).map((k) => (
+                        <button key={k} type="button" onClick={() => updateForm({ autor: k })} className={`btn-press flex w-full items-start gap-3 rounded-xl border-2 p-3 text-left transition ${form.autor === k ? 'border-black bg-black text-white shadow-lg' : 'border-neutral-300 bg-white text-neutral-800 hover:border-neutral-500'}`}>
+                          <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${form.autor === k ? 'border-white bg-white text-black' : 'border-neutral-400 text-transparent'}`}>
+                            <Check className="h-3 w-3" strokeWidth={3.5} />
+                          </span>
+                          <span>
+                            <span className="block text-[13px] font-bold leading-snug">{AUTORES[k].label}</span>
+                            <span className={`mt-0.5 block text-[11px] leading-snug ${form.autor === k ? 'text-neutral-300' : 'text-neutral-500'}`}>{AUTORES[k].desc}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+
+                  <div className="space-y-2 pt-1 max-w-md mx-auto">
+                    <button type="button" onClick={handleFormular} className="btn-press flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-black to-neutral-700 py-3 text-sm font-bold text-white shadow-lg transition hover:from-neutral-800 hover:to-neutral-600">
+                      <Cog className="h-4 w-4" /> Formular estructura metodológica
+                    </button>
+                    <button type="button" onClick={openSaveModal} className="btn-press flex w-full items-center justify-center gap-2 rounded-xl border-2 border-black bg-white py-2.5 text-sm font-bold text-black transition hover:bg-neutral-100">
+                      <Save className="h-4 w-4" /> {activeProjectId ? 'Guardar en proyecto actual / como nuevo' : 'Guardar información llenada'}
+                    </button>
+                    <p className="flex items-center justify-center gap-1.5 text-[11px] leading-snug text-neutral-500 text-center">
+                      <CircleCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                      Todo lo que escribes se respalda automáticamente como borrador.
+                    </p>
+                  </div>
+                </div>
+              </aside>
+
+              <section className="w-full space-y-6" ref={resultsRef}>
+                {!res ? (
+                  <div className="no-print overflow-hidden rounded-2xl border border-neutral-500 bg-gradient-to-br from-black via-neutral-900 to-neutral-700 p-8 text-center text-white shadow-2xl sm:p-10">
+                    <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-white shadow-lg">
+                      <ScrollText className="h-9 w-9 text-black" />
+                    </div>
+                    <h2 className="mb-2 text-2xl font-extrabold tracking-tight text-center">Bienvenido a la Plataforma de Formulación Metodológica</h2>
+                    <p className="mx-auto mb-5 max-w-xl text-sm text-neutral-300 text-center">
+                      Completa la delimitación contextual, las variables con sus dimensiones y elige un autor metodológico. También puedes pulsar <b className="text-white">Cargar Ejemplo</b> para ver un caso completo, o recuperar un proyecto guardado.
+                    </p>
+                    <div className="mb-6 flex flex-wrap justify-center gap-2 text-xs font-bold">
+                      <span className="rounded-full bg-white px-3 py-1 text-black">1. Títulos</span>
+                      <span className="rounded-full bg-neutral-300 px-3 py-1 text-black">2. POH</span>
+                      <span className="rounded-full bg-neutral-500 px-3 py-1 text-white">3. Operacionalización</span>
+                      <span className="rounded-full border border-neutral-400 bg-neutral-800 px-3 py-1 text-white">4. Matriz de consistencia</span>
+                    </div>
+                    <div className="flex flex-wrap justify-center gap-2">
+                      <button onClick={cargarEjemplo} className="btn-press inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-black shadow transition hover:bg-neutral-200">
+                        <WandSparkles className="h-4 w-4" /> Probar con ejemplo
+                      </button>
+                      <button onClick={() => setDrawerOpen(true)} className="btn-press inline-flex items-center gap-2 rounded-xl border border-neutral-400 bg-neutral-800 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-neutral-700">
+                        <FolderOpen className="h-4 w-4" /> Abrir proyectos guardados
+                        {projects.length > 0 && <span className="rounded-full bg-white px-2 py-0.5 text-xs text-black">{projects.length}</span>}
+                      </button>
+                    </div>
+
+                    {projects.length > 0 && (
+                      <div className="mx-auto mt-6 max-w-lg text-left">
+                        <p className="mb-2 flex items-center justify-center gap-1.5 text-xs font-bold uppercase tracking-wider text-neutral-400 text-center">
+                          <History className="h-3.5 w-3.5" /> Recientes
+                        </p>
+                        <div className="space-y-2">
+                          {projects.slice(0, 3).map((p) => (
+                            <button key={p.id} onClick={() => handleLoadProject(p)} className="btn-press flex w-full items-center justify-between gap-3 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-left backdrop-blur transition hover:bg-white/10">
+                              <span className="min-w-0">
+                                <span className="block truncate text-sm font-bold text-white">{p.name}</span>
+                                <span className="block truncate text-[11px] text-neutral-400">{p.data.v1 || '—'} · {p.data.v2 || '—'} — {formatDate(p.updatedAt)}</span>
+                              </span>
+                              <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div id="results" className="space-y-6">
+                    <div id="printHeader" className="print-only mb-2 text-center">
+                      <h2 className="text-lg font-bold">Matriz de Consistencia Metodológica</h2>
+                      <p className="text-xs">Hecho por Jayson Gimer Caqui Chavez</p>
+                    </div>
+
+                    <div className="card no-print p-4 text-center" style={{ borderTop: '4px solid #000' }}>
+                      <div className="flex flex-col items-center justify-center gap-2">
+                        <span className="text-xs font-extrabold uppercase tracking-wider text-neutral-700">Ver vista:</span>
+                        <div className="flex flex-wrap justify-center gap-2" role="group">
+                          <button type="button" className={`tab-btn ${vista === 'todos' ? 'active' : ''}`} onClick={() => setVista('todos')}><Layers className="h-3.5 w-3.5" /> Ver todo</button>
+                          <button type="button" className={`tab-btn ${vista === 'secTitulos' ? 'active' : ''}`} onClick={() => setVista('secTitulos')}>Títulos propuestos</button>
+                          <button type="button" className={`tab-btn ${vista === 'secPOH' ? 'active' : ''}`} onClick={() => setVista('secPOH')}>POH propuestos</button>
+                          <button type="button" className={`tab-btn ${vista === 'secOV' ? 'active' : ''}`} onClick={() => setVista('secOV')}>Operacionalización</button>
+                          <button type="button" className={`tab-btn ${vista === 'secMatriz' ? 'active' : ''}`} onClick={() => setVista('secMatriz')}>Matriz de consistencia</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className={`sec card anim-slide-up p-5 ${visible('secTitulos') ? '' : 'hidden'}`} id="secTitulos" style={{ borderTop: '6px solid #000' }}>
+                      <div className="mb-1 flex flex-col items-center justify-center text-center gap-2">
+                        <h2 className="flex items-center justify-center gap-2 text-lg font-extrabold text-black">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black text-sm text-white">1</span>
+                          Títulos propuestos por alcance
+                        </h2>
+                        <button type="button" onClick={restaurarTitulos} className="btn-press no-print inline-flex items-center gap-1.5 rounded-lg bg-neutral-200 px-3 py-1.5 text-xs font-bold text-black transition hover:bg-neutral-300">
+                          <RotateCcw className="h-3.5 w-3.5" /> Regenerar títulos
+                        </button>
+                      </div>
+                      <p className="mb-4 text-xs text-neutral-500 text-center">Cada título es editable. Tus cambios manuales se conservan aunque actualices dimensiones o autor.</p>
+                      <div id="titulos" className="space-y-5">
+                        {gruposDisplay.map((g, gi) => (
+                          <div key={gi}>
+                            <h3 className={`mb-3 border-b-2 pb-1 text-sm font-extrabold uppercase tracking-wide text-center ${gi === 0 ? 'border-black text-black' : 'border-neutral-600 text-neutral-700'}`}>{g.grupo}</h3>
+                            <div className="space-y-3">
+                              {g.items.map((it) => (
+                                <div key={it.flatIndex}>
+                                  <div className="mb-1 flex items-center justify-between">
+                                    <label htmlFor={'t' + it.flatIndex} className="text-xs font-bold text-neutral-600">{it.et}</label>
+                                    <button type="button" onClick={() => copiarTexto(it.display)} className="btn-press no-print inline-flex items-center gap-1.5 rounded-lg bg-black px-2.5 py-1 text-xs font-bold text-white transition hover:bg-neutral-700">
+                                      <Copy className="h-3 w-3" /> Copiar
+                                    </button>
+                                  </div>
+                                  <textarea id={'t' + it.flatIndex} rows={2} className="inp leading-relaxed text-center" style={{ borderLeft: `6px solid ${gi === 0 ? '#000' : '#525252'}` }} value={it.display} onChange={(e) => onEditarTitulo(it.flatIndex, e.target.value, e.target)} />
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className={`sec card anim-slide-up p-5 ${visible('secPOH') ? '' : 'hidden'}`} id="secPOH" style={{ borderTop: '6px solid #404040' }}>
+                      <h2 className="mb-1 flex items-center justify-center gap-2 text-lg font-extrabold text-black text-center">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-700 text-sm text-white">2</span>
+                        POH propuestos
+                      </h2>
+                      <p className="mb-4 text-xs text-neutral-500 text-center">Autor seleccionado: <b className="text-neutral-800">{res.poh.nombre}</b></p>
+                      <div className="space-y-4">
+                        <PohBlock title="Problema general y específicos" headerClass="bg-black" borderClass="border-black" general={res.poh.pg} list={res.poh.pe} />
+                        <PohBlock title="Objetivo general y específicos" headerClass="bg-neutral-700" borderClass="border-neutral-600" general={res.poh.og} list={res.poh.oe} />
+                        <PohBlock title="Hipótesis general y específicas" headerClass="bg-neutral-500" borderClass="border-neutral-400" general={res.poh.hg} list={res.poh.he} />
+                      </div>
+                    </div>
+
+                    <div className={`sec card anim-slide-up p-5 ${visible('secOV') ? '' : 'hidden'}`} id="secOV" style={{ borderTop: '6px solid #737373' }}>
+                      <h2 className="mb-4 flex items-center justify-center gap-2 text-lg font-extrabold text-black text-center">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-500 text-sm text-white">3</span>
+                        Operacionalización de variables
+                      </h2>
+                      <div className="overflow-x-auto rounded-lg">
+                        <table className="tbl" id="tablaOV">
+                          <thead>
+                            <tr><th>Variable</th><th>Dimensiones</th><th>Ítems propuestos</th></tr>
+                          </thead>
+                          <tbody>
+                            <OvRows tag="V1" nombre={res.d.v1} dims={res.d.d1} bg="#e5e5e5" fg="#000" />
+                            <OvRows tag="V2" nombre={res.d.v2} dims={res.d.d2} bg="#d4d4d4" fg="#171717" />
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    <div className={`sec card anim-slide-up p-5 ${visible('secMatriz') ? '' : 'hidden'}`} id="secMatriz" style={{ borderTop: '6px solid #000' }}>
+                      <div className="mb-4 flex flex-col items-center justify-center gap-2 text-center">
+                        <h2 className="flex items-center justify-center gap-2 text-lg font-extrabold text-black">
+                          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black text-sm text-white">4</span>
+                          Matriz de consistencia
+                        </h2>
+                        <div className="no-print flex justify-center gap-2">
+                          <button type="button" onClick={exportarMatrizDOC} title="Descargar solo la matriz (Word)" className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-neutral-400 bg-white px-3 py-2 text-xs font-bold text-black transition hover:bg-neutral-100">
+                            <FileDown className="h-3.5 w-3.5" /> Matriz .DOC
+                          </button>
+                          <button type="button" onClick={imprimirMatriz} className="btn-press inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-black to-neutral-700 px-3 py-2 text-xs font-bold text-white shadow transition hover:from-neutral-800 hover:to-neutral-600">
+                            <Printer className="h-3.5 w-3.5" /> Imprimir Matriz
+                          </button>
+                        </div>
+                      </div>
+                      <div className="overflow-x-auto rounded-lg">
+                        <table className="tbl" id="tablaMatriz">
+                          <thead>
+                            <tr><th className="w-1/3">Problemas</th><th className="w-1/3">Objetivos</th><th className="w-1/3">Hipótesis</th></tr>
+                          </thead>
+                          <tbody>
+                            <tr className="sub"><td colSpan={3}>General</td></tr>
+                            <tr><td>{res.poh.pg}</td><td>{res.poh.og}</td><td>{res.poh.hg}</td></tr>
+                            <tr className="sub"><td colSpan={3}>Específicos</td></tr>
+                            <tr>
+                              <td><OrderedList items={res.poh.pe} /></td>
+                              <td><OrderedList items={res.poh.oe} /></td>
+                              <td><OrderedList items={res.poh.he} /></td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </section>
+            </main>
+
+            <footer className="relative z-10 mt-6 border-t-4 border-white bg-gradient-to-r from-black via-neutral-900 to-neutral-700 py-4 text-center text-xs text-neutral-300">
+              Plataforma de Formulación Metodológica — Hecho por <b className="text-white">Jayson Gimer Caqui Chavez</b>
+            </footer>
+
+            {drawerOpen && (
+              <div className="no-print fixed inset-0 z-50">
+                <div className="anim-fade-in absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setDrawerOpen(false)} />
+                <div className="anim-slide-up absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
+                  <div className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-gradient-to-r from-black to-neutral-800 px-5 py-4 text-white">
+                    <div>
+                      <h2 className="flex items-center gap-2 text-base font-extrabold"><FolderOpen className="h-5 w-5" /> Mis proyectos guardados</h2>
+                      <p className="mt-0.5 flex items-center gap-1 text-[11px] text-neutral-300"><HardDrive className="h-3 w-3" /> Almacenados en este navegador · {usage} usados</p>
+                    </div>
+                    <button onClick={() => setDrawerOpen(false)} className="btn-press rounded-lg p-2 transition hover:bg-white/10"><X className="h-5 w-5" /></button>
+                  </div>
+
+                  <div className="border-b border-neutral-200 bg-neutral-50 px-5 py-3">
+                    <div className="flex gap-2">
+                      <div className="relative flex-1">
+                        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+                        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Buscar por nombre, variable u organización…" className="inp pl-9" />
+                      </div>
+                      <button onClick={() => fileInputRef.current?.click()} title="Importar proyecto(s) desde JSON" className="btn-press shrink-0 rounded-lg border border-neutral-400 bg-white px-3 py-2 text-xs font-bold text-neutral-800 transition hover:bg-neutral-100">
+                        <FileJson className="h-4 w-4" />
+                      </button>
+                      <input ref={fileInputRef} type="file" accept=".json,application/json" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImportJSON(f); }} />
+                    </div>
+                    <button onClick={() => { setDrawerOpen(false); openSaveModal(); }} className="btn-press mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-black py-2.5 text-sm font-bold text-white transition hover:bg-neutral-800">
+                      <Plus className="h-4 w-4" /> Guardar lo que estoy llenando ahora
+                    </button>
+                  </div>
+
+                  <div className="scroll-thin flex-1 overflow-y-auto px-5 py-4">
+                    {filteredProjects.length === 0 ? (
+                      <div className="flex h-full flex-col items-center justify-center py-10 text-center">
+                        <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-neutral-100"><FolderOpen className="h-7 w-7 text-neutral-400" /></div>
+                        <p className="text-sm font-bold text-neutral-800">{projects.length === 0 ? 'Aún no tienes proyectos guardados' : 'Sin resultados para tu búsqueda'}</p>
+                        <p className="mt-1 max-w-xs text-xs text-neutral-500">
+                          {projects.length === 0
+                            ? 'Llena el formulario y pulsa “Guardar” para conservar tu avance y retomarlo cuando quieras.'
+                            : 'Prueba con otro término o limpia el buscador.'}
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        {filteredProjects.map((p) => {
+                          const isActive = p.id === activeProjectId;
+                          const isDeleting = confirmDelete === p.id;
+                          const isRenaming = renameId === p.id;
+                          return (
+                            <div key={p.id} className={`rounded-xl border-2 p-3.5 transition ${isActive ? 'border-black bg-neutral-50 shadow-md' : 'border-neutral-200 bg-white hover:border-neutral-400'}`}>
+                              {isRenaming ? (
+                                <div className="flex gap-2">
+                                  <input value={renameValue} onChange={(e) => setRenameValue(e.target.value)} className="inp" autoFocus onKeyDown={(e) => { if (e.key === 'Enter') handleRename(p.id); if (e.key === 'Escape') setRenameId(null); }} />
+                                  <button onClick={() => handleRename(p.id)} className="btn-press shrink-0 rounded-lg bg-black px-3 text-white"><Check className="h-4 w-4" /></button>
+                                  <button onClick={() => setRenameId(null)} className="btn-press shrink-0 rounded-lg border border-neutral-300 px-3"><X className="h-4 w-4" /></button>
+                                </div>
+                              ) : (
+                                <div className="flex items-start justify-between gap-2">
+                                  <div className="min-w-0">
+                                    <h3 className="truncate text-sm font-extrabold text-black" title={p.name}>{p.name}</h3>
+                                    <p className="mt-0.5 flex items-center gap-1 text-[11px] text-neutral-500">
+                                      <CalendarDays className="h-3 w-3" /> {formatDate(p.updatedAt)}
+                                      {isActive && <span className="ml-1 rounded-full bg-black px-1.5 py-0.5 text-[10px] font-bold text-white">En edición</span>}
+                                    </p>
+                                  </div>
+                                  <div className="flex shrink-0 gap-1">
+                                    <IconBtn title="Renombrar" onClick={() => { setRenameId(p.id); setRenameValue(p.name); }}><Pencil className="h-3.5 w-3.5" /></IconBtn>
+                                    <IconBtn title="Duplicar" onClick={() => handleDuplicate(p.id)}><CopyPlus className="h-3.5 w-3.5" /></IconBtn>
+                                    <IconBtn title="Descargar JSON" onClick={() => handleDownloadJSON(p)}><Download className="h-3.5 w-3.5" /></IconBtn>
+                                  </div>
+                                </div>
+                              )}
+                              <div className="mt-2.5 space-y-1.5 text-xs text-neutral-600">
+                                <p className="flex items-center gap-1.5 truncate"><Building2 className="h-3.5 w-3.5 shrink-0 text-neutral-400" /><span className="truncate">{p.data.org || '—'} · {p.data.lugar || '—'} {p.data.anio ? `(${p.data.anio})` : ''}</span></p>
+                                <p className="flex items-center gap-1.5 truncate"><Users className="h-3.5 w-3.5 shrink-0 text-neutral-400" /><span className="truncate">{p.data.pob || '—'}</span></p>
+                                <p className="truncate"><b className="text-black">V1:</b> {p.data.v1 || '—'} <span className="text-neutral-400">({p.data.d1.length} dim.)</span> · <b className="text-black">V2:</b> {p.data.v2 || '—'} <span className="text-neutral-400">({p.data.d2.length} dim.)</span></p>
+                              </div>
+                              <div className="mt-3 flex gap-2">
+                                {isDeleting ? (
+                                  <div className="flex w-full items-center gap-2 rounded-lg bg-red-50 p-2 text-xs">
+                                    <span className="flex-1 font-bold text-red-800">¿Eliminar este proyecto?</span>
+                                    <button onClick={() => handleDelete(p.id)} className="btn-press rounded-md bg-red-700 px-2.5 py-1.5 font-bold text-white hover:bg-red-800">Sí, eliminar</button>
+                                    <button onClick={() => setConfirmDelete(null)} className="btn-press rounded-md border border-red-300 px-2.5 py-1.5 font-bold text-red-800">Cancelar</button>
+                                  </div>
+                                ) : (
+                                  <>
+                                    <button onClick={() => handleLoadProject(p)} className="btn-press flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-black px-3 py-2 text-xs font-bold text-white transition hover:bg-neutral-800">
+                                      <CloudUpload className="h-3.5 w-3.5 rotate-180" /> Cargar
+                                    </button>
+                                    <button onClick={() => { setActiveProjectId(p.id); setProjectName(p.name); setDrawerOpen(false); setSaveOpen(true); }} className="btn-press flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-neutral-400 bg-white px-3 py-2 text-xs font-bold text-neutral-800 transition hover:bg-neutral-100">
+                                      <Save className="h-3.5 w-3.5" /> Sobrescribir
+                                    </button>
+                                    <button onClick={() => setConfirmDelete(p.id)} title="Eliminar" className="btn-press rounded-lg border border-red-200 bg-white px-2.5 py-2 text-red-700 transition hover:bg-red-50">
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="border-t border-neutral-200 bg-neutral-50 px-5 py-3 text-[11px] text-neutral-500 text-center">
+                    Los proyectos se guardan localmente en este navegador.
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {saveOpen && (
+              <div className="no-print fixed inset-0 z-50 flex items-center justify-center p-4">
+                <div className="anim-fade-in absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setSaveOpen(false)} />
+                <div className="anim-slide-up relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl text-center">
+                  <button onClick={() => setSaveOpen(false)} className="btn-press absolute right-4 top-4 rounded-lg p-1.5 text-neutral-500 transition hover:bg-neutral-100"><X className="h-5 w-5" /></button>
+                  <h2 className="flex items-center justify-center gap-2 text-lg font-extrabold text-black">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-black text-white"><Save className="h-5 w-5" /></span>
+                    Guardar información llenada
+                  </h2>
+                  <p className="mt-1 text-xs text-neutral-500">Se guardará la delimitación, variables, dimensiones, autor y tus títulos editados.</p>
+                  <label className="lbl mt-4" htmlFor="projectName">Nombre del proyecto</label>
+                  <input
+                    id="projectName"
+                    ref={saveInputRef}
+                    className="inp text-center"
+                    value={projectName}
+                    onChange={(e) => setProjectName(e.target.value)}
+                    placeholder="Ej. Salario emocional — Municipalidad de Huaraz"
+                    maxLength={80}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { activeProjectId ? handleUpdateActive() : handleSaveNew(); } }}
+                  />
+                  <div className="mt-3 rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-xs text-neutral-700 text-left">
+                    <p className="font-bold text-black text-center">Resumen de lo que se guardará:</p>
+                    <ul className="mt-1.5 space-y-1">
+                      <li>· <b>Contexto:</b> {ctxPreview}</li>
+                      <li>· <b>V1:</b> {form.v1.trim() || '—'} ({form.d1.filter((x) => x.trim()).length} dim.) — <b>V2:</b> {form.v2.trim() || '—'} ({form.d2.filter((x) => x.trim()).length} dim.)</li>
+                      <li>· <b>Autor:</b> {AUTORES[form.autor].short}</li>
+                      <li>· <b>Títulos editados:</b> {titulosManuales ? 'Sí, se conservan' : res ? 'Se generarán al guardar' : 'Aún sin formular'}</li>
+                    </ul>
+                  </div>
+                  {activeProject && (
+                    <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 text-left">
+                      <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                      <span>Estás editando <b>“{activeProject.name}”</b>. Puedes actualizar ese proyecto o guardar como uno nuevo.</span>
+                    </div>
+                  )}
+                  <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+                    <button onClick={() => setSaveOpen(false)} className="btn-press flex-1 rounded-xl border border-neutral-300 px-4 py-2.5 text-sm font-bold text-neutral-700 transition hover:bg-neutral-100">Cancelar</button>
+                    {activeProjectId && activeProject ? (
+                      <>
+                        <button onClick={handleSaveNew} className="btn-press flex-1 rounded-xl border-2 border-black bg-white px-4 py-2.5 text-sm font-bold text-black transition hover:bg-neutral-100">Guardar como nuevo</button>
+                        <button onClick={handleUpdateActive} className="btn-press flex-1 rounded-xl bg-black px-4 py-2.5 text-sm font-bold text-white shadow transition hover:bg-neutral-800">Actualizar actual</button>
+                      </>
+                    ) : (
+                      <button onClick={handleSaveNew} className="btn-press flex-1 rounded-xl bg-black px-4 py-2.5 text-sm font-bold text-white shadow transition hover:bg-neutral-800">Guardar proyecto</button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {toast && (
+              <div role="status" aria-live="polite" className={`anim-toast-in no-print fixed bottom-6 right-6 z-[60] flex max-w-sm items-center gap-2.5 rounded-xl border-l-[5px] px-4 py-3 text-sm font-bold shadow-2xl ${toast.err ? 'border-white bg-red-900 text-white' : 'border-white bg-black text-white'}`}>
+                {toast.err ? <CircleAlert className="h-5 w-5 shrink-0" /> : <CircleCheck className="h-5 w-5 shrink-0 text-emerald-400" />}
+                <span>{toast.msg}</span>
+              </div>
+            )}
           </div>
-          <div class="grid grid-cols-3 gap-3">
-            <div class="col-span-2"><label class="lbl" for="lugar">Lugar</label><input id="lugar" class="inp" placeholder="Ej. Áncash"></div>
-            <div><label class="lbl" for="anio">Año</label><input id="anio" class="inp" placeholder="2026" maxlength="12"></div>
-          </div>
-        </div>
-      </section>
+        );
+      }
 
-      <section>
-        <h2 class="text-sm font-extrabold text-black mb-3 flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-neutral-800 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-diagram-project"></i></span> Variables y dimensiones</h2>
-        <div class="space-y-4">
-          <div class="border-2 border-black rounded-xl p-3 bg-neutral-100">
-            <label class="lbl" for="v1">Variable 1</label>
-            <input id="v1" class="inp" placeholder="Ej. Salario emocional">
-            <div id="dims1" class="space-y-2 mt-3"></div>
-            <button type="button" class="btn text-white bg-black hover:bg-neutral-700 mt-2" onclick="addDim(1)"><i class="fa-solid fa-plus"></i> Agregar dimensión</button>
-          </div>
-          <div class="border-2 border-neutral-500 rounded-xl p-3 bg-neutral-200">
-            <label class="lbl" for="v2">Variable 2</label>
-            <input id="v2" class="inp" placeholder="Ej. Satisfacción laboral">
-            <div id="dims2" class="space-y-2 mt-3"></div>
-            <button type="button" class="btn text-white bg-neutral-700 hover:bg-neutral-600 mt-2" onclick="addDim(2)"><i class="fa-solid fa-plus"></i> Agregar dimensión</button>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <h2 class="text-sm font-extrabold text-black mb-3 flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-neutral-500 text-white flex items-center justify-center text-xs"><i class="fa-solid fa-book-open"></i></span> Autor metodológico</h2>
-        <select id="autor" class="inp" aria-label="Autor metodológico">
-          <option value="sampieri">Hernández Sampieri (Correlacional / Asociación)</option>
-          <option value="vara">Arístides Vara Horna (Causal / Influencia)</option>
-          <option value="villanueva">Luis Villanueva (Evaluativo / Impacto)</option>
-        </select>
-      </section>
-
-      <button type="button" class="btn w-full justify-center bg-gradient-to-r from-black to-neutral-700 hover:from-neutral-800 hover:to-neutral-600 text-white py-3 text-sm shadow-lg" onclick="formular(false, true)"><i class="fa-solid fa-gears"></i> Formular estructura metodológica</button>
-    </div>
-  </aside>
-
-  <!-- PANEL DERECHO: RESULTADOS -->
-  <section class="lg:col-span-8 space-y-6">
-
-    <div id="welcome" class="rounded-xl p-10 text-center no-print bg-gradient-to-br from-black via-neutral-900 to-neutral-700 text-white shadow-2xl border border-neutral-500">
-      <div class="w-20 h-20 mx-auto rounded-full bg-white flex items-center justify-center mb-4 shadow-lg"><i class="fa-solid fa-scroll text-3xl text-black"></i></div>
-      <h2 class="text-2xl font-extrabold mb-2">Bienvenido a la Plataforma de Formulación Metodológica</h2>
-      <p class="text-neutral-300 text-sm max-w-xl mx-auto mb-5">Completa la delimitación contextual, las variables con sus dimensiones y elige un autor metodológico. También puedes pulsar <b class="text-white">Cargar Ejemplo</b> para ver un caso completo.</p>
-      <div class="flex flex-wrap justify-center gap-2 text-xs font-bold">
-        <span class="px-3 py-1 rounded-full bg-white text-black">Títulos</span>
-        <span class="px-3 py-1 rounded-full bg-neutral-300 text-black">POH</span>
-        <span class="px-3 py-1 rounded-full bg-neutral-500 text-white">Operacionalización</span>
-        <span class="px-3 py-1 rounded-full bg-neutral-800 text-white border border-neutral-400">Matriz de consistencia</span>
-      </div>
-    </div>
-
-    <div id="results" class="space-y-6 hidden">
-      <div id="printHeader" class="print-only text-center mb-2">
-        <h2 class="text-lg font-bold">Matriz de Consistencia Metodológica</h2>
-        <p class="text-xs">Hecho por Jayson Gimer Caqui Chavez</p>
-      </div>
-
-      <!-- A) TÍTULOS -->
-      <div class="sec card p-5" id="secTitulos" style="border-top:6px solid #000">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-          <h2 class="text-lg font-extrabold text-black flex items-center gap-2"><span class="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center text-sm">A</span> Títulos propuestos por alcance</h2>
-          <button type="button" class="btn bg-neutral-200 hover:bg-neutral-300 text-black no-print py-1" onclick="restaurarTitulos()"><i class="fa-solid fa-rotate"></i> Regenerar títulos</button>
-        </div>
-        <p class="text-xs text-neutral-500 mb-4">Cada título es editable. Tus cambios manuales se conservan aunque actualices dimensiones o el autor.</p>
-        <div id="titulos" class="space-y-5"></div>
-      </div>
-
-      <!-- B) POH -->
-      <div class="sec card p-5" id="secPOH" style="border-top:6px solid #404040">
-        <h2 class="text-lg font-extrabold text-black mb-1 flex items-center gap-2"><span class="w-8 h-8 rounded-full bg-neutral-700 text-white flex items-center justify-center text-sm">B</span> Formulación POH</h2>
-        <p id="pohAutor" class="text-xs text-neutral-500 mb-4"></p>
-        <div id="poh" class="space-y-4"></div>
-      </div>
-
-      <!-- C) OPERACIONALIZACIÓN -->
-      <div class="sec card p-5" id="secOV" style="border-top:6px solid #737373">
-        <h2 class="text-lg font-extrabold text-black mb-4 flex items-center gap-2"><span class="w-8 h-8 rounded-full bg-neutral-500 text-white flex items-center justify-center text-sm">C</span> Operacionalización de variables</h2>
-        <div class="overflow-x-auto"><table class="tbl" id="tablaOV"></table></div>
-      </div>
-
-      <!-- D) MATRIZ -->
-      <div class="sec card p-5" id="secMatriz" style="border-top:6px solid #000">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-          <h2 class="text-lg font-extrabold text-black flex items-center gap-2"><span class="w-8 h-8 rounded-full bg-black text-white flex items-center justify-center text-sm">D</span> Matriz de consistencia metodológica</h2>
-          <button type="button" class="btn bg-gradient-to-r from-black to-neutral-700 hover:from-neutral-800 hover:to-neutral-600 text-white shadow no-print" onclick="imprimirMatriz()"><i class="fa-solid fa-print"></i> Imprimir Matriz</button>
-        </div>
-        <div class="overflow-x-auto"><table class="tbl" id="tablaMatriz"></table></div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<!-- FOOTER -->
-<footer class="bg-gradient-to-r from-black via-neutral-900 to-neutral-700 text-neutral-300 text-center text-xs py-4 mt-6 border-t-4 border-white">
-  Plataforma de Formulación Metodológica &mdash; Hecho por <b class="text-white">Jayson Gimer Caqui Chavez</b>
-</footer>
-
-<div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
-
-<script>
-/* ---------- Estado y utilidades ---------- */
-const S = {
-  d1: [],
-  d2: [],
-  res: null,
-  key: null,
-  titulosManuales: null
-};
-const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-/* Minúsculas que respetan siglas (ej. SENATI, UNASAM, MPH) */
-const low = s => s.split(/(\s+)/).map(w => /^[A-ZÁÉÍÓÚÑ]{2,}[.,;:]?$/.test(w) ? w : w.toLowerCase()).join('');
-
-let toastTimer, updTimer;
-
-function showToast(msg, err) {
-  const t = $('toast');
-  t.textContent = msg;
-  t.className = 'toast show' + (err ? ' err' : '');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.className = 'toast', 2600);
-}
-
-function autoGrow(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; }
-function growAll() { document.querySelectorAll('#titulos textarea').forEach(autoGrow); }
-
-/* ---------- Dimensiones dinámicas ---------- */
-function renderDims(k) {
-  const box = $('dims' + k);
-  const arr = S['d' + k];
-  box.innerHTML = arr.map((d, i) => `
-    <div class="flex gap-2 items-center">
-      <input class="inp" value="${esc(d)}" placeholder="Dimensión ${i + 1}" aria-label="Dimensión ${i + 1} de la Variable ${k}" oninput="setDim(${k},${i},this.value)">
-      <button type="button" class="btn text-red-800 bg-white border border-red-300 hover:bg-red-50 px-2" title="Eliminar dimensión" aria-label="Eliminar dimensión ${i + 1} de la Variable ${k}" onclick="delDim(${k},${i})"><i class="fa-solid fa-trash-can"></i></button>
-    </div>`).join('');
-}
-function addDim(k) {
-  S['d' + k].push('');
-  renderDims(k);
-  const ins = $('dims' + k).querySelectorAll('input');
-  if (ins.length) ins[ins.length - 1].focus();
-  programarActualizacion();
-}
-function delDim(k, i) {
-  S['d' + k].splice(i, 1);
-  renderDims(k);
-  programarActualizacion();
-}
-function setDim(k, i, v) {
-  S['d' + k][i] = v;
-  programarActualizacion();
-}
-
-/* ---------- Lectura de datos ---------- */
-function leerDatos() {
-  const g = id => $(id).value.trim();
-  return {
-    org: g('org'), artOrg: $('artOrg').value,
-    pob: g('pob'), artPob: $('artPob').value,
-    lugar: g('lugar'), anio: g('anio'),
-    v1: g('v1'), v2: g('v2'),
-    autor: $('autor').value,
-    d1: S.d1.map(x => x.trim()).filter(Boolean),
-    d2: S.d2.map(x => x.trim()).filter(Boolean)
-  };
-}
-
-function contexto(d) {
-  const partes = [];
-  if (d.pob) {
-    partes.push((d.artPob ? d.artPob + ' ' : '') + low(d.pob));
-  }
-  if (d.org) {
-    partes.push((d.artOrg ? d.artOrg + ' ' : '') + d.org);
-  }
-  const base = partes.length ? 'en ' + partes.join(' ') : '';
-  const cola = [d.lugar, d.anio].filter(Boolean).join(', ');
-  return [base, cola].filter(Boolean).join(', ');
-}
-
-/* ---------- Lógica metodológica ---------- */
-function generarTitulos(d) {
-  const v2 = low(d.v2);
-  const ctx = contexto(d) + '.';
-  return [
-    { grupo: 'Alcance correlacional', h: 'text-black border-black', ta: 'border-left:6px solid #000', items: [
-      { et: "Conector 'Y'", txt: `${d.v1} y ${v2} ${ctx}` },
-      { et: "'Y su relación con'", txt: `${d.v1} y su relación con la ${v2} ${ctx}` },
-      { et: "Asociación (asociad@)", txt: `${d.v1} asociada a la ${v2} ${ctx}` }
-    ]},
-    { grupo: 'Alcance explicativo', h: 'text-neutral-700 border-neutral-600', ta: 'border-left:6px solid #525252', items: [
-      { et: "'Y su influencia en'", txt: `${d.v1} y su influencia en la ${v2} ${ctx}` },
-      { et: "'Y su incidencia en'", txt: `${d.v1} y su incidencia en la ${v2} ${ctx}` },
-      { et: "'Y su impacto en'", txt: `${d.v1} y su impacto en la ${v2} ${ctx}` }
-    ]}
-  ];
-}
-
-function generarPOH(d) {
-  const v1 = low(d.v1), v2 = low(d.v2);
-  const ctx = contexto(d);
-  const A = {
-    sampieri: {
-      nombre: 'Hernández Sampieri — Enfoque correlacional / asociación',
-      pg: `¿Cuál es la relación entre ${v1} y ${v2} ${ctx}?`,
-      og: `Determinar la relación entre ${v1} y ${v2} ${ctx}.`,
-      hg: `Existe relación significativa entre ${v1} y ${v2} ${ctx}.`,
-      pe: x => `¿Cuál es la relación entre la dimensión ${x} de ${v1} y ${v2} ${ctx}?`,
-      oe: x => `Determinar la relación entre la dimensión ${x} de ${v1} y ${v2} ${ctx}.`,
-      he: x => `Existe relación significativa entre la dimensión ${x} de ${v1} y ${v2} ${ctx}.`
-    },
-    vara: {
-      nombre: 'Arístides Vara Horna — Enfoque causal / influencia',
-      pg: `¿De qué manera influye ${v1} en ${v2} ${ctx}?`,
-      og: `Determinar la influencia de ${v1} en ${v2} ${ctx}.`,
-      hg: `${d.v1} influye significativamente en ${v2} ${ctx}.`,
-      pe: x => `¿De qué manera influye la dimensión ${x} de ${v1} en ${v2} ${ctx}?`,
-      oe: x => `Determinar la influencia de la dimensión ${x} de ${v1} en ${v2} ${ctx}.`,
-      he: x => `La dimensión ${x} de ${v1} influye significativamente en ${v2} ${ctx}.`
-    },
-    villanueva: {
-      nombre: 'Luis Villanueva — Enfoque evaluativo / impacto',
-      pg: `¿Cuál es el impacto de ${v1} en ${v2} ${ctx}?`,
-      og: `Evaluar el impacto de ${v1} en ${v2} ${ctx}.`,
-      hg: `${d.v1} genera un impacto positivo y significativo en ${v2} ${ctx}.`,
-      pe: x => `¿Cuál es el impacto de la dimensión ${x} de ${v1} en ${v2} ${ctx}?`,
-      oe: x => `Evaluar el impacto de la dimensión ${x} de ${v1} en ${v2} ${ctx}.`,
-      he: x => `La dimensión ${x} de ${v1} genera un impacto positivo y significativo en ${v2} ${ctx}.`
-    }
-  }[d.autor];
-  const dims = d.d1.map(low);
-  return {
-    nombre: A.nombre,
-    pg: A.pg, og: A.og, hg: A.hg,
-    pe: dims.map(A.pe), oe: dims.map(A.oe), he: dims.map(A.he)
-  };
-}
-
-/* ---------- Renderizado ---------- */
-function capturarEdicionesTitulos() {
-  const vals = ['t0','t1','t2','t3','t4','t5'].map(id => $(id) ? $(id).value : null);
-  if (vals.some(v => v !== null)) {
-    S.titulosManuales = vals;
-  }
-}
-
-function renderTitulos(grupos, usarManuales = true) {
-  const generados = [];
-  grupos.forEach(g => g.items.forEach(it => generados.push(it.txt)));
-
-  let idx = 0;
-  $('titulos').innerHTML = grupos.map(g => `
-    <div>
-      <h3 class="text-sm font-extrabold ${g.h} border-b-2 pb-1 mb-3 uppercase tracking-wide">${g.grupo}</h3>
-      <div class="space-y-3">
-      ${g.items.map(it => {
-        const i = idx++;
-        const id = 't' + i;
-        const val = (usarManuales && S.titulosManuales && S.titulosManuales[i] !== null)
-          ? S.titulosManuales[i]
-          : it.txt;
-        return `
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label for="${id}" class="text-xs font-bold text-neutral-600">${it.et}</label>
-            <button type="button" class="btn bg-black hover:bg-neutral-700 text-white no-print py-1" onclick="copiar('${id}')"><i class="fa-regular fa-copy"></i> Copiar</button>
-          </div>
-          <textarea id="${id}" rows="2" class="inp leading-relaxed" style="${g.ta}" oninput="onEditarTitulo(${i}, this)">${esc(val)}</textarea>
-        </div>`;
-      }).join('')}
-      </div>
-    </div>`).join('');
-
-  if (!usarManuales || !S.titulosManuales) {
-    S.titulosManuales = generados;
-  }
-}
-
-function onEditarTitulo(i, el) {
-  autoGrow(el);
-  if (!S.titulosManuales) S.titulosManuales = Array(6).fill(null);
-  S.titulosManuales[i] = el.value;
-}
-
-function restaurarTitulos() {
-  if (!S.res) return;
-  S.titulosManuales = null;
-  renderTitulos(generarTitulos(S.res.d), false);
-  growAll();
-  showToast('Títulos regenerados según los parámetros actuales');
-}
-
-function renderPOH(p) {
-  $('pohAutor').textContent = 'Autor seleccionado: ' + p.nombre;
-  const bloque = (titulo, hdr, brd, g, arr) => `
-    <div class="border-2 ${brd} rounded-xl overflow-hidden">
-      <div class="${hdr} text-white text-sm font-bold px-4 py-2 uppercase tracking-wide">${titulo}</div>
-      <div class="p-4 text-sm space-y-2">
-        <p class="font-semibold text-black">${esc(g)}</p>
-        ${arr.length ? `<ol class="list-decimal pl-5 space-y-1 text-neutral-700">${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : '<p class="text-xs text-neutral-400">Agrega dimensiones a la Variable 1 para generar los específicos.</p>'}
-      </div>
-    </div>`;
-  $('poh').innerHTML =
-    bloque('Problema general y específicos', 'bg-black', 'border-black', p.pg, p.pe) +
-    bloque('Objetivo general y específicos', 'bg-neutral-700', 'border-neutral-600', p.og, p.oe) +
-    bloque('Hipótesis general y específicas', 'bg-neutral-500', 'border-neutral-400', p.hg, p.he);
-}
-
-function filasOV(nombre, tag, dims, bg, fg) {
-  const cab = `<td rowspan="${Math.max(dims.length, 1)}" class="font-bold w-1/4" style="background:${bg};color:${fg}">${tag}: ${esc(nombre)}</td>`;
-  if (!dims.length) return `<tr>${cab}<td>—</td><td>—</td></tr>`;
-  let n = 1;
-  return dims.map((x, i) => {
-    const a = n, b = n + 1; n += 2;
-    return `<tr>${i === 0 ? cab : ''}<td>${esc(x)}</td><td>Ítems ${a} y ${b} (Evaluación de ${esc(low(x))})</td></tr>`;
-  }).join('');
-}
-
-function renderOV(d) {
-  $('tablaOV').innerHTML = `
-    <thead><tr><th>Variable</th><th>Dimensiones</th><th>Ítems propuestos</th></tr></thead>
-    <tbody>${filasOV(d.v1, 'V1', d.d1, '#e5e5e5', '#000')}${filasOV(d.v2, 'V2', d.d2, '#d4d4d4', '#171717')}</tbody>`;
-}
-
-function renderMatriz(p) {
-  const lista = arr => arr.length ? `<ol class="list-decimal pl-5 space-y-2">${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : '—';
-  $('tablaMatriz').innerHTML = `
-    <thead><tr><th class="w-1/3">Problemas</th><th class="w-1/3">Objetivos</th><th class="w-1/3">Hipótesis</th></tr></thead>
-    <tbody>
-      <tr class="sub"><td colspan="3">General</td></tr>
-      <tr><td>${esc(p.pg)}</td><td>${esc(p.og)}</td><td>${esc(p.hg)}</td></tr>
-      <tr class="sub"><td colspan="3">Específicos</td></tr>
-      <tr><td>${lista(p.pe)}</td><td>${lista(p.oe)}</td><td>${lista(p.he)}</td></tr>
-    </tbody>`;
-}
-
-/* ---------- Acciones principales ---------- */
-function formular(auto = false, forzarRegenerarTitulos = false) {
-  const d = leerDatos();
-  const falta = [['org','la organización'],['pob','la población'],['lugar','el lugar'],['anio','el año'],['v1','la Variable 1'],['v2','la Variable 2']].find(([k]) => !d[k]);
-  if (falta) { if (!auto) showToast('Completa ' + falta[1] + ' para formular.', true); return false; }
-  if (!/^\d{4}(\s*[-–/]\s*(\d{2,4}|I{1,2}))?$/i.test(d.anio)) {
-    if (!auto) showToast('El año debe tener 4 dígitos (ej. 2026) o un rango/semestre válido (ej. 2025-2026 o 2026-I).', true);
-    return false;
-  }
-  const key = JSON.stringify(d);
-  if (auto && key === S.key && !forzarRegenerarTitulos) return true;
-
-  if (forzarRegenerarTitulos) {
-    S.titulosManuales = null;
-  } else {
-    capturarEdicionesTitulos();
-  }
-
-  const poh = generarPOH(d);
-  S.res = { d, poh };
-  S.key = key;
-
-  $('welcome').classList.add('hidden');
-  $('results').classList.remove('hidden');
-  renderTitulos(generarTitulos(d), !forzarRegenerarTitulos);
-  renderPOH(poh);
-  renderOV(d);
-  renderMatriz(poh);
-  growAll();
-  if (!auto) showToast('Estructura metodológica formulada');
-  return true;
-}
-
-function programarActualizacion() {
-  if (!S.res) return;
-  clearTimeout(updTimer);
-  updTimer = setTimeout(() => formular(true, false), 350);
-}
-const panelForm = document.querySelector('aside');
-panelForm.addEventListener('input', programarActualizacion);
-panelForm.addEventListener('change', programarActualizacion);
-
-function cargarEjemplo() {
-  $('org').value = 'Municipalidad Provincial de Huaraz';
-  $('artOrg').value = 'de la';
-  $('pob').value = 'trabajadores administrativos';
-  $('artPob').value = 'los';
-  $('lugar').value = 'Áncash';
-  $('anio').value = '2026';
-  $('v1').value = 'Salario emocional';
-  $('v2').value = 'Satisfacción laboral';
-  S.d1 = ['Reconocimiento', 'Balance vida-trabajo'];
-  S.d2 = ['Condiciones del trabajo', 'Compensación y beneficios'];
-  $('autor').value = 'sampieri';
-  S.titulosManuales = null;
-  renderDims(1); renderDims(2);
-  if (formular(false, true)) showToast('Ejemplo cargado');
-}
-
-function limpiarFormulario() {
-  clearTimeout(updTimer);
-  ['org','pob','lugar','anio','v1','v2'].forEach(id => $(id).value = '');
-  $('artOrg').value = 'de la';
-  $('artPob').value = 'los';
-  $('autor').value = 'sampieri';
-  S.d1 = []; S.d2 = []; S.res = null; S.key = null; S.titulosManuales = null;
-  renderDims(1); renderDims(2);
-  $('results').classList.add('hidden');
-  $('welcome').classList.remove('hidden');
-  showToast('Formulario restablecido');
-}
-
-function copiar(id) {
-  const el = $(id);
-  const ok = () => showToast('Título copiado al portapapeles');
-  const fallback = () => {
-    try { el.focus(); el.select(); return document.execCommand('copy'); } catch (e) { return false; }
-  };
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(el.value).then(ok).catch(() => {
-      fallback() ? ok() : showToast('No se pudo copiar. Selecciona el texto y usa Ctrl+C.', true);
-    });
-  } else {
-    fallback() ? ok() : showToast('No se pudo copiar. Selecciona el texto y usa Ctrl+C.', true);
-  }
-}
-
-/* ---------- Impresión ---------- */
-window.addEventListener('beforeprint', growAll);
-window.addEventListener('afterprint', () => document.body.classList.remove('pm'));
-
-function imprimirMatriz() {
-  document.body.classList.add('pm');
-  window.print();
-}
-
-/* ---------- Exportación ---------- */
-function exportarTodoTXT() {
-  if (!S.res) { showToast('Primero formula la estructura.', true); return; }
-  capturarEdicionesTitulos();
-  if (JSON.stringify(leerDatos()) !== S.key) {
-    if (!formular(false, false)) return;
-  }
-
-  const { d, poh } = S.res;
-  const L = '='.repeat(70), l = '-'.repeat(70);
-  const t = [];
-  t.push(L, 'PLATAFORMA DE FORMULACIÓN METODOLÓGICA', 'Hecho por Jayson Gimer Caqui Chavez', L, '');
-  t.push('DELIMITACIÓN CONTEXTUAL', l,
-    'Organización: ' + d.org, 'Población: ' + d.pob, 'Lugar: ' + d.lugar, 'Año: ' + d.anio, '');
-  t.push('VARIABLES', l,
-    'Variable 1: ' + d.v1, 'Dimensiones V1: ' + (d.d1.join('; ') || '—'),
-    'Variable 2: ' + d.v2, 'Dimensiones V2: ' + (d.d2.join('; ') || '—'), '');
-  t.push('A) TÍTULOS PROPUESTOS', l);
-  const tit = ['t0','t1','t2','t3','t4','t5'].map((id, i) => $(id) ? $(id).value : (S.titulosManuales?.[i] ?? ''));
-  t.push('Alcance correlacional:', '  1. ' + tit[0], '  2. ' + tit[1], '  3. ' + tit[2], '',
-         'Alcance explicativo:', '  1. ' + tit[3], '  2. ' + tit[4], '  3. ' + tit[5], '');
-  t.push('B) FORMULACIÓN POH (' + poh.nombre + ')', l);
-  t.push('Problema general: ' + poh.pg, 'Objetivo general: ' + poh.og, 'Hipótesis general: ' + poh.hg, '');
-  t.push('Problemas específicos:'); poh.pe.forEach((x, i) => t.push('  ' + (i + 1) + '. ' + x));
-  t.push('', 'Objetivos específicos:'); poh.oe.forEach((x, i) => t.push('  ' + (i + 1) + '. ' + x));
-  t.push('', 'Hipótesis específicas:'); poh.he.forEach((x, i) => t.push('  ' + (i + 1) + '. ' + x));
-  t.push('', 'C) OPERACIONALIZACIÓN DE VARIABLES', l);
-  [['V1', d.v1, d.d1], ['V2', d.v2, d.d2]].forEach(([tag, nom, dims]) => {
-    t.push(tag + ': ' + nom);
-    if (!dims.length) t.push('  (sin dimensiones)');
-    let n = 1;
-    dims.forEach(x => { t.push('  - ' + x + ' → Ítems ' + n + ' y ' + (n + 1) + ' (Evaluación de ' + low(x) + ')'); n += 2; });
-  });
-  t.push('', 'D) MATRIZ DE CONSISTENCIA METODOLÓGICA', l, 'GENERAL',
-    '  Problema:   ' + poh.pg, '  Objetivo:   ' + poh.og, '  Hipótesis:  ' + poh.hg, '', 'ESPECÍFICOS');
-  if (!poh.pe.length) t.push('  (sin dimensiones en la Variable 1)');
-  poh.pe.forEach((x, i) => {
-    t.push('  ' + (i + 1) + '. Problema:  ' + x, '     Objetivo:  ' + poh.oe[i], '     Hipótesis: ' + poh.he[i], '');
-  });
-  t.push('', L, 'Documento generado por: Jayson Gimer Caqui Chavez', L);
-
-  const blob = new Blob(['\ufeff' + t.join('\r\n')], { type: 'text/plain;charset=utf-8' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'formulacion-metodologica.txt';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  showToast('Archivo .txt exportado');
-}
-
-/* ---------- Inicio ---------- */
-window.addEventListener('resize', growAll);
-renderDims(1); renderDims(2);
-</script>
-</body>
+      createRoot(document.getElementById('root')).render(
+        <React.StrictMode>
+          <App />
+        </React.StrictMode>
+      );
+    </script>
+  </body>
 </html>
