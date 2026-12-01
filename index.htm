@@ -182,7 +182,7 @@
         Copy, RotateCcw, Printer, Check, X, Search, CalendarDays, MapPin, Network,
         BookOpen, Cog, ScrollText, ChevronRight, CircleAlert, CloudUpload, Download,
         Pencil, CopyPlus, HardDrive, FileJson, CircleCheck, Layers, Building2, Users,
-        History, LoaderCircle
+        History, LoaderCircle, FileText
       } from 'https://esm.sh/lucide-react@0.468.0?deps=react@19.2.0';
 
       const AUTORES = {
@@ -231,75 +231,225 @@
         d2: ['Condiciones del trabajo', 'Compensación y beneficios'],
       });
 
-      const low = (s) =>
-        s
-          .split(/(\s+)/)
-          .map((w) => (/^[A-ZÁÉÍÓÚÑ]{2,}[.,;:]?$/.test(w) ? w : w.toLowerCase()))
+      /* ---------- Normativa ortográfica (RAE / base en minúscula) ---------- */
+      const LOWERCASE_WORDS = new Set([
+        'lunes', 'martes', 'miércoles', 'miercoles', 'jueves', 'viernes', 'sábado', 'sabado', 'domingo',
+        'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'setiembre', 'octubre', 'noviembre', 'diciembre',
+        'primavera', 'verano', 'otoño', 'otono', 'invierno',
+        'peruano', 'peruana', 'peruanos', 'peruanas', 'español', 'española', 'inglés', 'ingles', 'portugués', 'portugues',
+        'quechua', 'aimara', 'francés', 'frances', 'italiano', 'alemán', 'aleman', 'chino', 'japonés', 'japones',
+        'presidente', 'presidenta', 'director', 'directora', 'gerente', 'gerenta', 'doctor', 'doctora',
+        'dr', 'dra', 'licenciado', 'licenciada', 'ingeniero', 'ingeniera', 'magíster', 'magister',
+        'bachiller', 'ministro', 'ministra', 'alcalde', 'alcaldesa', 'rector', 'rectora', 'decano', 'decana',
+        'jefe', 'jefa', 'subgerente', 'subgerenta', 'coordinador', 'coordinadora', 'asesor', 'asesora',
+        'norte', 'sur', 'este', 'oeste', 'noreste', 'noroeste', 'sureste', 'suroeste',
+        'sol', 'soles', 'dólar', 'dolar', 'dólares', 'dolares', 'euro', 'euros',
+        'estadística', 'estadistica', 'matemática', 'matematica', 'matemáticas', 'matematicas',
+        'economía', 'economia', 'administración', 'administracion', 'contabilidad', 'derecho',
+        'psicología', 'psicologia', 'ingeniería', 'ingenieria', 'historia', 'geografía', 'geografia',
+        'comunicación', 'comunicacion', 'sociología', 'sociologia', 'educación', 'educacion',
+      ]);
+
+      const NEXOS_MIN = new Set([
+        'de', 'del', 'la', 'las', 'los', 'el', 'y', 'e', 'o', 'u', 'en', 'a', 'al', 'por', 'para', 'con', 'sin', 'sobre',
+      ]);
+
+      const KNOWN_ACRONYMS = new Set([
+        'ONU', 'RAE', 'UNASAM', 'SUNAT', 'MINEDU', 'MEF', 'INEI', 'IGV', 'UIT', 'TIC', 'RRHH',
+        'PBI', 'PIB', 'ONG', 'OEA', 'OMS', 'UNESCO', 'UNICEF', 'FMI', 'BID', 'PE',
+      ]);
+
+      const ACCENT_PLACE_MAP = {
+        ancash: 'Áncash',
+        áncash: 'Áncash',
+        peru: 'Perú',
+        perú: 'Perú',
+        huaraz: 'Huaraz',
+        chavin: 'Chavín',
+        chavín: 'Chavín',
+        lima: 'Lima',
+        trujillo: 'Trujillo',
+        arequipa: 'Arequipa',
+        cusco: 'Cusco',
+      };
+
+      function fixDigraphs(word, allowInitialCap = false) {
+        if (!word) return word;
+        const clean = word.replace(/[.,;:!?¿¡()"]/g, '');
+        if (KNOWN_ACRONYMS.has(clean.toUpperCase()) && clean === clean.toUpperCase()) {
+          return word;
+        }
+        return word
+          .replace(/(^|[^a-zA-ZáéíóúüñÁÉÍÓÚÜÑ])(ch|CH|cH)([aeiouáéíóúAEIOUÁÉÍÓÚ])/g, (_, pre, _dg, vow) => {
+            const cap = allowInitialCap && pre === '';
+            return `${pre}${cap ? 'Ch' : 'ch'}${vow.toLowerCase()}`;
+          })
+          .replace(/(^|[^a-zA-ZáéíóúüñÁÉÍÓÚÜÑ])(ll|LL|lL)([aeiouáéíóúAEIOUÁÉÍÓÚ])/g, (_, pre, _dg, vow) => {
+            const cap = allowInitialCap && pre === '';
+            return `${pre}${cap ? 'Ll' : 'll'}${vow.toLowerCase()}`;
+          });
+      }
+
+      function normalizeWordCase(rawToken, { forceLower = false, allowInitialCap = false, isInstitution = false } = {}) {
+        if (!rawToken || /^\s+$/.test(rawToken)) return rawToken;
+        const match = rawToken.match(/^([¿¡("'“]*)(.+?)([.,;:!?)"”]*)$/);
+        if (!match) return rawToken;
+        const [, lead, core, trail] = match;
+        const coreLower = core.toLowerCase();
+
+        if (KNOWN_ACRONYMS.has(core.toUpperCase()) && core.length >= 2 && core === core.toUpperCase()) {
+          return `${lead}${core.toUpperCase()}${trail}`;
+        }
+
+        if (ACCENT_PLACE_MAP[coreLower] && !forceLower) {
+          const place = ACCENT_PLACE_MAP[coreLower];
+          return `${lead}${fixDigraphs(place, true)}${trail}`;
+        }
+
+        if (LOWERCASE_WORDS.has(coreLower)) {
+          return `${lead}${fixDigraphs(coreLower, false)}${trail}`;
+        }
+
+        if (forceLower) {
+          return `${lead}${fixDigraphs(coreLower, false)}${trail}`;
+        }
+
+        const isAllUpper = core === core.toUpperCase() && /[A-ZÁÉÍÓÚÑ]/.test(core);
+        if (isAllUpper) {
+          if (isInstitution && NEXOS_MIN.has(coreLower) && !allowInitialCap) {
+            return `${lead}${fixDigraphs(coreLower, false)}${trail}`;
+          }
+          const titled = coreLower.charAt(0).toUpperCase() + coreLower.slice(1);
+          return `${lead}${fixDigraphs(titled, allowInitialCap)}${trail}`;
+        }
+
+        if (allowInitialCap && core.length > 0) {
+          const capFirst = core.charAt(0).toUpperCase() + core.slice(1);
+          return `${lead}${fixDigraphs(capFirst, true)}${trail}`;
+        }
+
+        return `${lead}${fixDigraphs(core, false)}${trail}`;
+      }
+
+      const capitalize = (s) => {
+        if (!s) return '';
+        const trimmed = s.trim();
+        if (!trimmed) return '';
+        const tokens = trimmed.split(/(\s+)/);
+        let seenWord = false;
+        return tokens
+          .map((tok) => {
+            if (/^\s+$/.test(tok)) return tok;
+            const first = !seenWord;
+            seenWord = true;
+            return normalizeWordCase(tok, { forceLower: false, allowInitialCap: first, isInstitution: false });
+          })
           .join('');
+      };
+
+      const low = (s) => {
+        if (!s) return '';
+        const trimmed = s.trim();
+        if (!trimmed) return '';
+        return trimmed
+          .split(/(\s+)/)
+          .map((tok) => {
+            if (/^\s+$/.test(tok)) return tok;
+            const clean = tok.replace(/[.,;:!?¿¡()"]/g, '');
+            if (KNOWN_ACRONYMS.has(clean.toUpperCase()) && clean === clean.toUpperCase()) {
+              return tok;
+            }
+            return normalizeWordCase(tok, { forceLower: true, allowInitialCap: false, isInstitution: false });
+          })
+          .join('');
+      };
+
+      function formatPlaceOrOrg(s, isOrg = false) {
+        if (!s) return '';
+        const trimmed = s.trim();
+        if (!trimmed) return '';
+        const tokens = trimmed.split(/(\s+)/);
+        let seenWord = false;
+        return tokens
+          .map((tok) => {
+            if (/^\s+$/.test(tok)) return tok;
+            const first = !seenWord;
+            seenWord = true;
+            const cleanLower = tok.replace(/[.,;:!?¿¡()"]/g, '').toLowerCase();
+            if (isOrg && !first && NEXOS_MIN.has(cleanLower)) {
+              return normalizeWordCase(tok, { forceLower: true, allowInitialCap: false, isInstitution: true });
+            }
+            return normalizeWordCase(tok, { forceLower: false, allowInitialCap: true, isInstitution: isOrg });
+          })
+          .join('');
+      }
 
       function contexto(d) {
         const partes = [];
         if (d.pob) partes.push((d.artPob ? d.artPob + ' ' : '') + low(d.pob));
-        if (d.org) partes.push((d.artOrg ? d.artOrg + ' ' : '') + d.org);
+        if (d.org) partes.push((d.artOrg ? d.artOrg + ' ' : '') + formatPlaceOrOrg(d.org, true));
         const base = partes.length ? 'en ' + partes.join(' ') : '';
-        const cola = [d.lugar, d.anio].filter(Boolean).join(', ');
+        const lugarFmt = d.lugar ? formatPlaceOrOrg(d.lugar, false) : '';
+        const cola = [lugarFmt, d.anio].filter(Boolean).join(', ');
         return [base, cola].filter(Boolean).join(', ');
       }
 
       function generarTitulos(d) {
-        const v2 = low(d.v2);
+        const v1Cap = capitalize(d.v1);
+        const v2Low = low(d.v2);
         const ctx = contexto(d) + '.';
         return [
           {
             grupo: 'Alcance correlacional',
             items: [
-              { et: "Conector 'Y'", txt: `${d.v1} y ${v2} ${ctx}` },
-              { et: "'Y su relación con'", txt: `${d.v1} y su relación con la ${v2} ${ctx}` },
-              { et: 'Asociación (asociad@)', txt: `${d.v1} asociada a la ${v2} ${ctx}` },
+              { et: "Conector 'Y'", txt: `${v1Cap} y ${v2Low} ${ctx}` },
+              { et: "'Y su relación con'", txt: `${v1Cap} y su relación con la ${v2Low} ${ctx}` },
+              { et: 'Asociación (asociad@)', txt: `${v1Cap} asociada a la ${v2Low} ${ctx}` },
             ],
           },
           {
             grupo: 'Alcance explicativo',
             items: [
-              { et: "'Y su influencia en'", txt: `${d.v1} y su influencia en la ${v2} ${ctx}` },
-              { et: "'Y su incidencia en'", txt: `${d.v1} y su incidencia en la ${v2} ${ctx}` },
-              { et: "'Y su impacto en'", txt: `${d.v1} y su impacto en la ${v2} ${ctx}` },
+              { et: "'Y su influencia en'", txt: `${v1Cap} y su influencia en la ${v2Low} ${ctx}` },
+              { et: "'Y su incidencia en'", txt: `${v1Cap} y su incidencia en la ${v2Low} ${ctx}` },
+              { et: "'Y su impacto en'", txt: `${v1Cap} y su impacto en la ${v2Low} ${ctx}` },
             ],
           },
         ];
       }
 
       function generarPOH(d) {
-        const v1 = low(d.v1);
-        const v2 = low(d.v2);
+        const v1Cap = capitalize(d.v1);
+        const v1Low = low(d.v1);
+        const v2Low = low(d.v2);
         const ctx = contexto(d);
         const map = {
           sampieri: {
             nombre: 'Hernández Sampieri — Enfoque correlacional / asociación',
-            pg: `¿Cuál es la relación entre ${v1} y ${v2} ${ctx}?`,
-            og: `Determinar la relación entre ${v1} y ${v2} ${ctx}.`,
-            hg: `Existe relación significativa entre ${v1} y ${v2} ${ctx}.`,
-            pe: (x) => `¿Cuál es la relación entre la dimensión ${x} de ${v1} y ${v2} ${ctx}?`,
-            oe: (x) => `Determinar la relación entre la dimensión ${x} de ${v1} y ${v2} ${ctx}.`,
-            he: (x) => `Existe relación significativa entre la dimensión ${x} de ${v1} y ${v2} ${ctx}.`,
+            pg: `¿Cuál es la relación entre ${v1Low} y ${v2Low} ${ctx}?`,
+            og: `Determinar la relación entre ${v1Low} y ${v2Low} ${ctx}.`,
+            hg: `Existe relación significativa entre ${v1Low} y ${v2Low} ${ctx}.`,
+            pe: (x) => `¿Cuál es la relación entre la dimensión ${x} de ${v1Low} y ${v2Low} ${ctx}?`,
+            oe: (x) => `Determinar la relación entre la dimensión ${x} de ${v1Low} y ${v2Low} ${ctx}.`,
+            he: (x) => `Existe relación significativa entre la dimensión ${x} de ${v1Low} y ${v2Low} ${ctx}.`,
           },
           vara: {
             nombre: 'Arístides Vara Horna — Enfoque causal / influencia',
-            pg: `¿De qué manera influye ${v1} en ${v2} ${ctx}?`,
-            og: `Determinar la influencia de ${v1} en ${v2} ${ctx}.`,
-            hg: `${d.v1} influye significativamente en ${v2} ${ctx}.`,
-            pe: (x) => `¿De qué manera influye la dimensión ${x} de ${v1} en ${v2} ${ctx}?`,
-            oe: (x) => `Determinar la influencia de la dimensión ${x} de ${v1} en ${v2} ${ctx}.`,
-            he: (x) => `La dimensión ${x} de ${v1} influye significativamente en ${v2} ${ctx}.`,
+            pg: `¿De qué manera influye ${v1Low} en ${v2Low} ${ctx}?`,
+            og: `Determinar la influencia de ${v1Low} en ${v2Low} ${ctx}.`,
+            hg: `${v1Cap} influye significativamente en ${v2Low} ${ctx}.`,
+            pe: (x) => `¿De qué manera influye la dimensión ${x} de ${v1Low} en ${v2Low} ${ctx}?`,
+            oe: (x) => `Determinar la influencia de la dimensión ${x} de ${v1Low} en ${v2Low} ${ctx}.`,
+            he: (x) => `La dimensión ${x} de ${v1Low} influye significativamente en ${v2Low} ${ctx}.`,
           },
           villanueva: {
             nombre: 'Luis Villanueva — Enfoque evaluativo / impacto',
-            pg: `¿Cuál es el impacto de ${v1} en ${v2} ${ctx}?`,
-            og: `Evaluar el impacto de ${v1} en ${v2} ${ctx}.`,
-            hg: `${d.v1} genera un impacto positivo y significativo en ${v2} ${ctx}.`,
-            pe: (x) => `¿Cuál es el impacto de la dimensión ${x} de ${v1} en ${v2} ${ctx}?`,
-            oe: (x) => `Evaluar el impacto de la dimensión ${x} de ${v1} en ${v2} ${ctx}.`,
-            he: (x) => `La dimensión ${x} de ${v1} genera un impacto positivo y significativo en ${v2} ${ctx}.`,
+            pg: `¿Cuál es el impacto de ${v1Low} en ${v2Low} ${ctx}?`,
+            og: `Evaluar el impacto de ${v1Low} en ${v2Low} ${ctx}.`,
+            hg: `${v1Cap} genera un impacto positivo y significativo en ${v2Low} ${ctx}.`,
+            pe: (x) => `¿Cuál es el impacto de la dimensión ${x} de ${v1Low} en ${v2Low} ${ctx}?`,
+            oe: (x) => `Evaluar el impacto de la dimensión ${x} de ${v1Low} en ${v2Low} ${ctx}.`,
+            he: (x) => `La dimensión ${x} de ${v1Low} genera un impacto positivo y significativo en ${v2Low} ${ctx}.`,
           },
         };
         const A = map[d.autor];
@@ -352,46 +502,82 @@
       }
 
       function suggestProjectName(d) {
-        const v1 = d.v1.trim() || 'Variable 1';
-        const v2 = d.v2.trim() || 'Variable 2';
-        const org = d.org.trim();
+        const v1 = capitalize(d.v1.trim()) || 'Variable 1';
+        const v2 = low(d.v2.trim()) || 'variable 2';
+        const org = formatPlaceOrOrg(d.org.trim(), true);
         const base = `${v1} y ${v2}`;
         return org ? `${base} — ${org}`.slice(0, 80) : base.slice(0, 80);
       }
 
-      function buildTXT(d, poh, titulos) {
+      /* ---------- Generación de archivos TXT por aspectos ---------- */
+      function buildTXT(d, poh, titulos, aspecto = 'todo') {
         const L = '='.repeat(70);
         const l = '-'.repeat(70);
         const t = [];
         t.push(L, 'PLATAFORMA DE FORMULACIÓN METODOLÓGICA', 'Hecho por Jayson Gimer Caqui Chavez', L, '');
-        t.push('DELIMITACIÓN CONTEXTUAL', l, 'Organización: ' + d.org, 'Población: ' + d.pob, 'Lugar: ' + d.lugar, 'Año: ' + d.anio, '');
-        t.push('VARIABLES', l, 'Variable 1: ' + d.v1, 'Dimensiones V1: ' + (d.d1.join('; ') || '—'), 'Variable 2: ' + d.v2, 'Dimensiones V2: ' + (d.d2.join('; ') || '—'), '');
-        t.push('1. TÍTULOS PROPUESTOS', l);
-        t.push('Alcance correlacional:', '  1. ' + (titulos[0] ?? ''), '  2. ' + (titulos[1] ?? ''), '  3. ' + (titulos[2] ?? ''), '', 'Alcance explicativo:', '  1. ' + (titulos[3] ?? ''), '  2. ' + (titulos[4] ?? ''), '  3. ' + (titulos[5] ?? ''), '');
-        t.push('2. POH PROPUESTOS (' + poh.nombre + ')', l);
-        t.push('Problema general: ' + poh.pg, 'Objetivo general: ' + poh.og, 'Hipótesis general: ' + poh.hg, '');
-        t.push('Problemas específicos:');
-        poh.pe.forEach((x, i) => t.push('  ' + (i + 1) + '. ' + x));
-        t.push('', 'Objetivos específicos:');
-        poh.oe.forEach((x, i) => t.push('  ' + (i + 1) + '. ' + x));
-        t.push('', 'Hipótesis específicas:');
-        poh.he.forEach((x, i) => t.push('  ' + (i + 1) + '. ' + x));
-        t.push('', '3. OPERACIONALIZACIÓN DE VARIABLES', l);
-        [['V1', d.v1, d.d1], ['V2', d.v2, d.d2]].forEach(([tag, nom, dims]) => {
-          t.push(tag + ': ' + nom);
-          if (!dims.length) t.push('  (sin dimensiones)');
-          let n = 1;
-          dims.forEach((x) => {
-            t.push('  - ' + x + ' → Ítems ' + n + ' y ' + (n + 1) + ' (Evaluación de ' + low(x) + ')');
-            n += 2;
+
+        if (aspecto === 'todo' || aspecto === 'delimitacion') {
+          t.push(
+            'DELIMITACIÓN CONTEXTUAL',
+            l,
+            'Organización: ' + formatPlaceOrOrg(d.org, true),
+            'Población: ' + low(d.pob),
+            'Lugar: ' + formatPlaceOrOrg(d.lugar, false),
+            'Año: ' + d.anio,
+            ''
+          );
+          t.push(
+            'VARIABLES',
+            l,
+            'Variable 1: ' + capitalize(d.v1),
+            'Dimensiones V1: ' + (d.d1.map(capitalize).join('; ') || '—'),
+            'Variable 2: ' + capitalize(d.v2),
+            'Dimensiones V2: ' + (d.d2.map(capitalize).join('; ') || '—'),
+            ''
+          );
+        }
+
+        if (aspecto === 'todo' || aspecto === 'titulos') {
+          t.push('1. TÍTULOS PROPUESTOS', l);
+          t.push('Alcance correlacional:', '  1. ' + (titulos[0] ?? ''), '  2. ' + (titulos[1] ?? ''), '  3. ' + (titulos[2] ?? ''), '', 'Alcance explicativo:', '  1. ' + (titulos[3] ?? ''), '  2. ' + (titulos[4] ?? ''), '  3. ' + (titulos[5] ?? ''), '');
+        }
+
+        if (aspecto === 'todo' || aspecto === 'poh') {
+          t.push('2. POH PROPUESTOS (' + poh.nombre + ')', l);
+          t.push('Problema general: ' + poh.pg, 'Objetivo general: ' + poh.og, 'Hipótesis general: ' + poh.hg, '');
+          t.push('Problemas específicos:');
+          poh.pe.forEach((x, i) => t.push('  ' + (i + 1) + '. ' + x));
+          t.push('', 'Objetivos específicos:');
+          poh.oe.forEach((x, i) => t.push('  ' + (i + 1) + '. ' + x));
+          t.push('', 'Hipótesis específicas:');
+          poh.he.forEach((x, i) => t.push('  ' + (i + 1) + '. ' + x));
+          t.push('');
+        }
+
+        if (aspecto === 'todo' || aspecto === 'ov') {
+          t.push('3. OPERACIONALIZACIÓN DE VARIABLES', l);
+          [['V1', capitalize(d.v1), d.d1], ['V2', capitalize(d.v2), d.d2]].forEach(([tag, nom, dims]) => {
+            t.push(tag + ': ' + nom);
+            if (!dims.length) t.push('  (sin dimensiones)');
+            let n = 1;
+            dims.forEach((x) => {
+              t.push('  - ' + capitalize(x) + ' → Ítems ' + n + ' y ' + (n + 1) + ' (Evaluación de ' + low(x) + ')');
+              n += 2;
+            });
           });
-        });
-        t.push('', '4. MATRIZ DE CONSISTENCIA', l, 'GENERAL', '  Problema:   ' + poh.pg, '  Objetivo:   ' + poh.og, '  Hipótesis:  ' + poh.hg, '', 'ESPECÍFICOS');
-        if (!poh.pe.length) t.push('  (sin dimensiones en la Variable 1)');
-        poh.pe.forEach((x, i) => {
-          t.push('  ' + (i + 1) + '. Problema:  ' + x, '     Objetivo:  ' + poh.oe[i], '     Hipótesis: ' + poh.he[i], '');
-        });
-        t.push('', L, 'Documento generado por: Jayson Gimer Caqui Chavez', L);
+          t.push('');
+        }
+
+        if (aspecto === 'todo' || aspecto === 'matriz') {
+          t.push('4. MATRIZ DE CONSISTENCIA', l, 'GENERAL', '  Problema:   ' + poh.pg, '  Objetivo:   ' + poh.og, '  Hipótesis:  ' + poh.hg, '', 'ESPECÍFICOS');
+          if (!poh.pe.length) t.push('  (sin dimensiones en la Variable 1)');
+          poh.pe.forEach((x, i) => {
+            t.push('  ' + (i + 1) + '. Problema:  ' + x, '     Objetivo:  ' + poh.oe[i], '     Hipótesis: ' + poh.he[i], '');
+          });
+          t.push('');
+        }
+
+        t.push(L, 'Documento generado por: Jayson Gimer Caqui Chavez', L);
         return t.join('\r\n');
       }
 
@@ -406,8 +592,8 @@
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       }
 
-      /* ---------- Exportación a Word (.doc) en formato APA 7 ---------- */
-      function buildDOC(d, poh, titulos, soloMatriz) {
+      /* ---------- Generación de Word (.doc) en formato APA 7 por aspectos ---------- */
+      function buildDOC(d, poh, titulos, aspecto = 'todo') {
         const h = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         const dims = (a) => (a || []).map((x) => String(x).trim()).filter(Boolean);
         const d1 = dims(d.d1);
@@ -423,14 +609,14 @@
         const nota = '<p class="nt"><i>Nota.</i> Elaboración propia con la Plataforma de Formulación Metodológica, hecha por Jayson Gimer Caqui Chavez.</p>';
 
         const bloque = (tag, nombre, arr, sep) => {
-          if (!arr.length) return `<tr><td class="${sep}" style="${sep ? 'border-top:1pt solid #000' : ''}">${tag}: ${h(nombre)}</td><td class="${sep}" style="${sep ? 'border-top:1pt solid #000' : ''}">—</td><td class="${sep}" style="${sep ? 'border-top:1pt solid #000' : ''}">—</td></tr>`;
+          if (!arr.length) return `<tr><td class="${sep}" style="${sep ? 'border-top:1pt solid #000' : ''}">${tag}: ${h(capitalize(nombre))}</td><td class="${sep}" style="${sep ? 'border-top:1pt solid #000' : ''}">—</td><td class="${sep}" style="${sep ? 'border-top:1pt solid #000' : ''}">—</td></tr>`;
           let n = 1;
           return arr.map((x, i) => {
             const a = n;
             n += 2;
             const c = i === 0 ? sep : '';
-            const cab = i === 0 ? `<td rowspan="${arr.length}" class="${sep}" style="${sep ? 'border-top:1pt solid #000' : ''}">${tag}: ${h(nombre)}</td>` : '';
-            return `<tr>${cab}<td class="${c}" style="${c ? 'border-top:1pt solid #000' : ''}">${h(x)}</td><td class="${c}" style="${c ? 'border-top:1pt solid #000' : ''}">Ítems ${a} y ${a + 1} (Evaluación de ${h(low(x))})</td></tr>`;
+            const cab = i === 0 ? `<td rowspan="${arr.length}" class="${sep}" style="${sep ? 'border-top:1pt solid #000' : ''}">${tag}: ${h(capitalize(nombre))}</td>` : '';
+            return `<tr>${cab}<td class="${c}" style="${c ? 'border-top:1pt solid #000' : ''}">${h(capitalize(x))}</td><td class="${c}" style="${c ? 'border-top:1pt solid #000' : ''}">Ítems ${a} y ${a + 1} (Evaluación de ${h(low(x))})</td></tr>`;
           }).join('');
         };
         const tabla1 =
@@ -474,40 +660,51 @@
           '<p class="c">[Nombre del docente]</p>' +
           `<p class="c">${h(fecha)}</p>`;
 
-        const cuerpo =
-          `<p class="h1" style="page-break-before:always">${h(titulo)}</p>` +
-          h1('Delimitación Contextual') +
-          p(`El estudio se delimita ${contexto(d)}. Las variables de estudio son ${low(d.v1)} (Variable 1)` +
-            (d1.length ? `, con las dimensiones ${d1.map(low).join(', ')}` : '') +
-            ` y ${low(d.v2)} (Variable 2)` + (d2.length ? `, con las dimensiones ${d2.map(low).join(', ')}` : '') + '.') +
-          p(`Para la formulación se adoptó el siguiente criterio metodológico: ${poh.nombre}.`) +
-          h1('Títulos Propuestos') +
-          h2('Alcance Correlacional') + lista(titulos.slice(0, 3)) +
-          h2('Alcance Explicativo') + lista(titulos.slice(3, 6)) +
-          h1('Problemas, Objetivos e Hipótesis') +
-          h2('Problema General') + p(poh.pg) +
-          (poh.pe.length ? h2('Problemas Específicos') + lista(poh.pe) : '') +
-          h2('Objetivo General') + p(poh.og) +
-          (poh.oe.length ? h2('Objetivos Específicos') + lista(poh.oe) : '') +
-          h2('Hipótesis General') + p(poh.hg) +
-          (poh.he.length ? h2('Hipótesis Específicas') + lista(poh.he) : '') +
-          h1('Operacionalización de Variables') +
-          p('La Tabla 1 presenta las dimensiones de cada variable y los ítems propuestos para evaluarlas.') +
-          tabla1;
+        let secciones = '';
 
-        const matriz =
-          h1('Matriz de Consistencia') +
-          p('La Tabla 2 resume la coherencia entre los problemas, los objetivos y las hipótesis formulados.') +
-          tabla2;
+        if (aspecto === 'todo') {
+          const cuerpo =
+            `<p class="h1" style="page-break-before:always">${h(titulo)}</p>` +
+            h1('Delimitación Contextual') +
+            p(`El estudio se delimita ${contexto(d)}. Las variables de estudio son ${low(d.v1)} (Variable 1)` +
+              (d1.length ? `, con las dimensiones ${d1.map(low).join(', ')}` : '') +
+              ` y ${low(d.v2)} (Variable 2)` + (d2.length ? `, con las dimensiones ${d2.map(low).join(', ')}` : '') + '.') +
+            p(`Para la formulación se adoptó el siguiente criterio metodológico: ${poh.nombre}.`) +
+            h1('Títulos Propuestos') +
+            h2('Alcance Correlacional') + lista(titulos.slice(0, 3)) +
+            h2('Alcance Explicativo') + lista(titulos.slice(3, 6)) +
+            h1('Problemas, Objetivos e Hipótesis') +
+            h2('Problema General') + p(poh.pg) +
+            (poh.pe.length ? h2('Problemas Específicos') + lista(poh.pe) : '') +
+            h2('Objetivo General') + p(poh.og) +
+            (poh.oe.length ? h2('Objetivos Específicos') + lista(poh.oe) : '') +
+            h2('Hipótesis General') + p(poh.hg) +
+            (poh.he.length ? h2('Hipótesis Específicas') + lista(poh.he) : '') +
+            h1('Operacionalización de Variables') +
+            p('La Tabla 1 presenta las dimensiones de cada variable y los ítems propuestos para evaluarlas.') +
+            tabla1;
+
+          const matriz =
+            h1('Matriz de Consistencia') +
+            p('La Tabla 2 resume la coherencia entre los problemas, los objetivos y las hipótesis formulados.') +
+            tabla2;
+
+          secciones = `<div class="S1">${portada}${cuerpo}</div><br clear="all" style="page-break-before:always;mso-break-type:section-break"><div class="S2">${matriz}</div>`;
+        } else if (aspecto === 'titulos') {
+          secciones = `<div class="S1">${h1('Títulos Propuestos')}${h2('Alcance Correlacional')}${lista(titulos.slice(0, 3))}${h2('Alcance Explicativo')}${lista(titulos.slice(3, 6))}</div>`;
+        } else if (aspecto === 'poh') {
+          secciones = `<div class="S1">${h1('Problemas, Objetivos e Hipótesis (' + poh.nombre + ')')}${h2('Problema General')}${p(poh.pg)}${poh.pe.length ? h2('Problemas Específicos') + lista(poh.pe) : ''}${h2('Objetivo General')}${p(poh.og)}${poh.oe.length ? h2('Objetivos Específicos') + lista(poh.oe) : ''}${h2('Hipótesis General')}${p(poh.hg)}${poh.he.length ? h2('Hipótesis Específicas') + lista(poh.he) : ''}</div>`;
+        } else if (aspecto === 'ov') {
+          secciones = `<div class="S1">${h1('Operacionalización de Variables')}${tabla1}</div>`;
+        } else if (aspecto === 'matriz') {
+          secciones = `<div class="S2">${h1('Matriz de Consistencia')}${tabla2}</div>`;
+        }
 
         return (
           '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
           '<head><meta charset="utf-8"><title>' + h(titulo) + '</title>' +
           '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
-          '<style>' + css + '</style></head><body>' +
-          (soloMatriz ? '' : '<div class="S1">' + portada + cuerpo + '</div>') +
-          (soloMatriz ? '' : '<br clear="all" style="page-break-before:always;mso-break-type:section-break">') +
-          '<div class="S2">' + (soloMatriz ? h1(titulo) : '') + matriz + '</div>' +
+          '<style>' + css + '</style></head><body>' + secciones +
           '<div style="mso-element:header" id="h1"><p style="text-align:right;margin:0;line-height:100%"><span style="mso-field-code:PAGE"><span style="mso-no-proof:yes">1</span></span></p></div>' +
           '</body></html>'
         );
@@ -689,7 +886,7 @@
         if (!dims.length) {
           return (
             <tr>
-              <td rowSpan={1} className="w-1/4 font-bold text-center" style={{ background: bg, color: fg }}>{tag}: {nombre}</td>
+              <td rowSpan={1} className="w-1/4 font-bold text-center" style={{ background: bg, color: fg }}>{tag}: {capitalize(nombre)}</td>
               <td className="text-center">—</td>
               <td className="text-center">—</td>
             </tr>
@@ -704,8 +901,8 @@
               n += 2;
               return (
                 <tr key={i}>
-                  {i === 0 && <td rowSpan={dims.length} className="w-1/4 font-bold text-center" style={{ background: bg, color: fg }}>{tag}: {nombre}</td>}
-                  <td>{x}</td>
+                  {i === 0 && <td rowSpan={dims.length} className="w-1/4 font-bold text-center" style={{ background: bg, color: fg }}>{tag}: {capitalize(nombre)}</td>}
+                  <td>{capitalize(x)}</td>
                   <td>Ítems {a} y {b} (Evaluación de {low(x)})</td>
                 </tr>
               );
@@ -742,6 +939,7 @@
         const [projects, setProjects] = useState([]);
         const [drawerOpen, setDrawerOpen] = useState(false);
         const [saveOpen, setSaveOpen] = useState(false);
+        const [downloadModalOpen, setDownloadModalOpen] = useState(false);
         const [projectName, setProjectName] = useState('');
         const [activeProjectId, setActiveProjectId] = useState(null);
         const [search, setSearch] = useState('');
@@ -976,7 +1174,7 @@
           window.print();
         };
 
-        const exportarDOC = () => {
+        const ejecutarDescarga = (aspecto, formato) => {
           if (!res) { show('Primero formula la estructura.', true); return; }
           const cleaned = cleanForm(form);
           let d = res.d;
@@ -990,26 +1188,17 @@
             setKey(JSON.stringify(cleaned));
           }
           const titulos = titulosManuales && titulosManuales.length === 6 ? titulosManuales : flatTitulos(generarTitulos(d));
-          downloadDoc('formulacion-metodologica-apa.doc', buildDOC(d, poh, titulos));
-          show('Documento Word (.doc) exportado en formato APA 7');
-        };
+          const nombreBase = d.v1 && d.v2 ? `${d.v1.slice(0,25)}-y-${d.v2.slice(0,25)}` : 'formulacion-metodologica';
+          const fileSlug = nombreBase.toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi, '-');
 
-        const exportarMatrizDOC = () => {
-          if (!res) { show('Primero formula la estructura.', true); return; }
-          const cleaned = cleanForm(form);
-          let d = res.d;
-          let poh = res.poh;
-          if (JSON.stringify(cleaned) !== key) {
-            const err = validateForm(cleaned);
-            if (err) { show(err, true); return; }
-            poh = generarPOH(cleaned);
-            d = cleaned;
-            setRes({ d, poh });
-            setKey(JSON.stringify(cleaned));
+          if (formato === 'doc') {
+            downloadDoc(`${fileSlug}-${aspecto}.doc`, buildDOC(d, poh, titulos, aspecto));
+            show(`Descargado aspecto "${aspecto.toUpperCase()}" en Word (.doc)`);
+          } else {
+            downloadText(`${fileSlug}-${aspecto}.txt`, buildTXT(d, poh, titulos, aspecto));
+            show(`Descargado aspecto "${aspecto.toUpperCase()}" en TXT`);
           }
-          const titulos = titulosManuales && titulosManuales.length === 6 ? titulosManuales : flatTitulos(generarTitulos(d));
-          downloadDoc('matriz-consistencia-apa.doc', buildDOC(d, poh, titulos, true));
-          show('Matriz de consistencia exportada en Word (.doc)');
+          setDownloadModalOpen(false);
         };
 
         const activeProject = useMemo(
@@ -1232,8 +1421,8 @@
                   <button type="button" onClick={cargarEjemplo} className="btn-press inline-flex items-center gap-1.5 rounded-lg bg-neutral-600 px-3 py-2 text-xs font-bold text-white shadow transition hover:bg-neutral-500">
                     <WandSparkles className="h-4 w-4" /> Cargar Ejemplo
                   </button>
-                  <button type="button" onClick={exportarDOC} title="Descargar todo (Word)" className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-neutral-500 bg-neutral-800 px-3 py-2 text-xs font-bold text-white transition hover:bg-neutral-700">
-                    <FileDown className="h-4 w-4" /> Todo .DOC
+                  <button type="button" onClick={() => { if (!res) { show('Primero formula la estructura.', true); return; } setDownloadModalOpen(true); }} title="Opciones de descarga" className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-neutral-500 bg-neutral-800 px-3 py-2 text-xs font-bold text-white transition hover:bg-neutral-700">
+                    <FileDown className="h-4 w-4" /> Descargar / Exportar
                   </button>
                   <button type="button" onClick={limpiarFormulario} title="Limpiar formulario" className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-neutral-600 px-2.5 py-2 text-xs font-bold text-neutral-300 transition hover:bg-neutral-800 hover:text-white">
                     <Eraser className="h-4 w-4" />
@@ -1444,7 +1633,7 @@
                             <button key={p.id} onClick={() => handleLoadProject(p)} className="btn-press flex w-full items-center justify-between gap-3 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-left backdrop-blur transition hover:bg-white/10">
                               <span className="min-w-0">
                                 <span className="block truncate text-sm font-bold text-white">{p.name}</span>
-                                <span className="block truncate text-[11px] text-neutral-400">{p.data.v1 || '—'} · {p.data.v2 || '—'} — {formatDate(p.updatedAt)}</span>
+                                <span className="block truncate text-[11px] text-neutral-400">{capitalize(p.data.v1) || '—'} · {capitalize(p.data.v2) || '—'} — {formatDate(p.updatedAt)}</span>
                               </span>
                               <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" />
                             </button>
@@ -1544,9 +1733,6 @@
                           Matriz de consistencia
                         </h2>
                         <div className="no-print flex justify-center gap-2">
-                          <button type="button" onClick={exportarMatrizDOC} title="Descargar solo la matriz (Word)" className="btn-press inline-flex items-center gap-1.5 rounded-lg border border-neutral-400 bg-white px-3 py-2 text-xs font-bold text-black transition hover:bg-neutral-100">
-                            <FileDown className="h-3.5 w-3.5" /> Matriz .DOC
-                          </button>
                           <button type="button" onClick={imprimirMatriz} className="btn-press inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-black to-neutral-700 px-3 py-2 text-xs font-bold text-white shadow transition hover:from-neutral-800 hover:to-neutral-600">
                             <Printer className="h-3.5 w-3.5" /> Imprimir Matriz
                           </button>
@@ -1578,6 +1764,52 @@
             <footer className="relative z-10 mt-6 border-t-4 border-white bg-gradient-to-r from-black via-neutral-900 to-neutral-700 py-4 text-center text-xs text-neutral-300">
               Plataforma de Formulación Metodológica — Hecho por <b className="text-white">Jayson Gimer Caqui Chavez</b>
             </footer>
+
+            {/* ---------- Modal de Selección de Aspectos a Descargar ---------- */}
+            {downloadModalOpen && (
+              <div className="no-print fixed inset-0 z-50 flex items-center justify-center p-4">
+                <div className="anim-fade-in absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setDownloadModalOpen(false)} />
+                <div className="anim-slide-up relative w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl text-center">
+                  <button onClick={() => setDownloadModalOpen(false)} className="btn-press absolute right-4 top-4 rounded-lg p-1.5 text-neutral-500 transition hover:bg-neutral-100"><X className="h-5 w-5" /></button>
+                  <h2 className="flex items-center justify-center gap-2 text-lg font-extrabold text-black">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-black text-white"><FileDown className="h-5 w-5" /></span>
+                    Seleccionar Aspectos a Descargar
+                  </h2>
+                  <p className="mt-1 text-xs text-neutral-500">Elige qué parte de tu formulación deseas exportar y en qué formato.</p>
+
+                  <div className="mt-4 space-y-3 text-left">
+                    {[
+                      { id: 'todo', label: 'Todo el documento completo', desc: 'Incluye títulos, POH, operacionalización y matriz en formato APA 7' },
+                      { id: 'titulos', label: 'Solo Títulos propuestos', desc: 'Lista de 6 títulos estructurados por alcance correlacional y explicativo' },
+                      { id: 'poh', label: 'Solo POH propuestos', desc: 'Problema, objetivo e hipótesis general y específicos según el autor' },
+                      { id: 'ov', label: 'Solo Operacionalización', desc: 'Tabla de variables, dimensiones e ítems sugeridos' },
+                      { id: 'matriz', label: 'Solo Matriz de Consistencia', desc: 'Tabla resumida general y específica de problemas, objetivos e hipótesis' },
+                    ].map((item) => (
+                      <div key={item.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50 p-3 hover:border-neutral-400 transition">
+                        <div>
+                          <p className="text-xs font-bold text-black">{item.label}</p>
+                          <p className="text-[11px] text-neutral-500">{item.desc}</p>
+                        </div>
+                        <div className="flex gap-2 shrink-0">
+                          <button onClick={() => ejecutarDescarga(item.id, 'doc')} className="btn-press flex items-center gap-1 rounded-lg bg-black px-2.5 py-1.5 text-xs font-bold text-white shadow hover:bg-neutral-800">
+                            <FileText className="h-3.5 w-3.5" /> Word (.doc)
+                          </button>
+                          <button onClick={() => ejecutarDescarga(item.id, 'txt')} className="btn-press flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-bold text-neutral-700 hover:bg-neutral-100">
+                            .TXT
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-5">
+                    <button onClick={() => setDownloadModalOpen(false)} className="btn-press w-full rounded-xl border border-neutral-300 py-2.5 text-xs font-bold text-neutral-700 hover:bg-neutral-100">
+                      Cerrar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {drawerOpen && (
               <div className="no-print fixed inset-0 z-50">
@@ -1649,9 +1881,9 @@
                                 </div>
                               )}
                               <div className="mt-2.5 space-y-1.5 text-xs text-neutral-600">
-                                <p className="flex items-center gap-1.5 truncate"><Building2 className="h-3.5 w-3.5 shrink-0 text-neutral-400" /><span className="truncate">{p.data.org || '—'} · {p.data.lugar || '—'} {p.data.anio ? `(${p.data.anio})` : ''}</span></p>
-                                <p className="flex items-center gap-1.5 truncate"><Users className="h-3.5 w-3.5 shrink-0 text-neutral-400" /><span className="truncate">{p.data.pob || '—'}</span></p>
-                                <p className="truncate"><b className="text-black">V1:</b> {p.data.v1 || '—'} <span className="text-neutral-400">({p.data.d1.length} dim.)</span> · <b className="text-black">V2:</b> {p.data.v2 || '—'} <span className="text-neutral-400">({p.data.d2.length} dim.)</span></p>
+                                <p className="flex items-center gap-1.5 truncate"><Building2 className="h-3.5 w-3.5 shrink-0 text-neutral-400" /><span className="truncate">{formatPlaceOrOrg(p.data.org, true) || '—'} · {formatPlaceOrOrg(p.data.lugar, false) || '—'} {p.data.anio ? `(${p.data.anio})` : ''}</span></p>
+                                <p className="flex items-center gap-1.5 truncate"><Users className="h-3.5 w-3.5 shrink-0 text-neutral-400" /><span className="truncate">{low(p.data.pob) || '—'}</span></p>
+                                <p className="truncate"><b className="text-black">V1:</b> {capitalize(p.data.v1) || '—'} <span className="text-neutral-400">({p.data.d1.length} dim.)</span> · <b className="text-black">V2:</b> {capitalize(p.data.v2) || '—'} <span className="text-neutral-400">({p.data.d2.length} dim.)</span></p>
                               </div>
                               <div className="mt-3 flex gap-2">
                                 {isDeleting ? (
@@ -1713,7 +1945,7 @@
                     <p className="font-bold text-black text-center">Resumen de lo que se guardará:</p>
                     <ul className="mt-1.5 space-y-1">
                       <li>· <b>Contexto:</b> {ctxPreview}</li>
-                      <li>· <b>V1:</b> {form.v1.trim() || '—'} ({form.d1.filter((x) => x.trim()).length} dim.) — <b>V2:</b> {form.v2.trim() || '—'} ({form.d2.filter((x) => x.trim()).length} dim.)</li>
+                      <li>· <b>V1:</b> {capitalize(form.v1.trim()) || '—'} ({form.d1.filter((x) => x.trim()).length} dim.) — <b>V2:</b> {capitalize(form.v2.trim()) || '—'} ({form.d2.filter((x) => x.trim()).length} dim.)</li>
                       <li>· <b>Autor:</b> {AUTORES[form.autor].short}</li>
                       <li>· <b>Títulos editados:</b> {titulosManuales ? 'Sí, se conservan' : res ? 'Se generarán al guardar' : 'Aún sin formular'}</li>
                     </ul>
